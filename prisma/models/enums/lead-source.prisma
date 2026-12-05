@@ -1,7 +1,0 @@
-enum LeadSource {
-  PROFILE
-  SEARCH
-  FEATURED
-  ADVERTISEMENT
-  DIRECT
-}

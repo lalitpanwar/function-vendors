@@ -2,11 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import Link from "next/link";
-import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ROUTES } from "@/lib/routes";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,20 +30,6 @@ export function UserRowActions({ user }) {
         toast.error(result?.message || "Something went wrong.");
       }
     });
-  }
-
-  // Employees are managed from the Employees page (Active/On Leave/Suspended/
-  // Terminated) so their access status has exactly one control point — no
-  // toggle here that could drift out of sync with it.
-  if (user.isEmployee) {
-    return (
-      <Button variant="ghost" size="sm" className="text-muted-foreground" asChild>
-        <Link href={ROUTES.manage.employees}>
-          Manage in Employees
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
-      </Button>
-    );
   }
 
   return (

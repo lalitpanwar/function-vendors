@@ -53,9 +53,6 @@ export async function findUsers(){
                     role: true,
                 }
             },
-            employee: { //taaki pata chale ye user Employee bhi hai ya nahi
-                select: { id: true },
-            },
         }
     })
 }
@@ -115,5 +112,13 @@ export async function markPhoneVerified(id){
     return prisma.user.updateMany({
         where: { id, phoneVerified: false },
         data: { phoneVerified: true },
+    });
+}
+
+//User + their roles (with Role details) — for profile pages
+export async function findUserWithRoles(id){
+    return prisma.user.findUnique({
+        where: { id },
+        include: { roles: { include: { role: true } } },
     });
 }

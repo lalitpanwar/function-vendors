@@ -44,7 +44,6 @@ export const userRoleFilterOptions = [
   { label: "Admin", value: "Admin" },
   { label: "Executive", value: "Executive" },
   { label: "Verifier", value: "Verifier" },
-  { label: "Professional", value: "Professional" },
   { label: "Customer", value: "Customer" },
   { label: "No role", value: "No role" },
 ];

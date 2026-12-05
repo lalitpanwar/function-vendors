@@ -30,7 +30,6 @@ export function UsersTable({ data }) {
       searchKey="name"
       searchPlaceholder="Search users..."
       enableSelection
-      getRowCanSelect={(row) => !row.isEmployee}
       bulkItemLabel="user"
       bulkActions={BULK_ACTIONS}
       onBulkAction={(action, rows) =>

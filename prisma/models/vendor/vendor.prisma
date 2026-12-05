@@ -1,0 +1,38 @@
+model Vendor {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  category    Category
+  phone       String
+  whatsapp    String?
+  area        Area
+  address     String?
+  serviceArea String[]
+  functions   FunctionType[]
+  description String?
+  photos      String[] // Cloudinary public_id only, never full URLs
+  verified    Boolean        @default(false)
+  plan        Plan           @default(FREE)
+  source      String? // market visit, google maps, venue website, reference
+  details     Json           @default("{}")
+  prices      PriceItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // The category x area page is the main listing query.
+  @@index([category, area])
+  @@index([area])
+  @@index([verified])
+}
+
+model PriceItem {
+  id       String @id @default(cuid())
+  vendorId String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  label    String // "Veg per plate", "Tent 100 log", "20L camper"
+  min      Int // rupees
+  max      Int?
+  unit     String // per plate, per 100 log, per din, per function, per ghanta, per camper, per tanker
+
+  @@index([vendorId])
+}

@@ -2,20 +2,20 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLES = {
-  // Professionals / verification workflow (ProfessionalStatus)
+  // Workflow / account status
   Active: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-transparent",
   Pending: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent",
-  // Professional hasn't finished filling in their profile yet (not a DB status)
+  // Record not fully filled in yet (not a DB status)
   Incomplete: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-transparent",
   Rejected: "bg-red-500/10 text-red-600 dark:text-red-400 border-transparent",
   Suspended: "bg-red-500/10 text-red-600 dark:text-red-400 border-transparent",
   Blocked: "bg-rose-600/10 text-rose-700 dark:text-rose-400 border-transparent",
-  // Staff / user accounts (EmployeeStatus)
+  // Staff / user accounts
   Invited: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-transparent",
   Inactive: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-transparent",
   "On Leave": "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent",
   Terminated: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-transparent",
-  // Leads (LeadStatus)
+  // Inquiries (used when the inquiry feature is built)
   Created: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-transparent",
   Contacted: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent",
   Converted: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-transparent",

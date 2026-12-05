@@ -1,10 +1,8 @@
 import { manageNavigation } from "@/data/navigation/manage.navigation";
-import { professionalNavigation } from "@/data/navigation/professional.navigation";
 import { AREAS } from "./areas";
 
 const NAVIGATION_BY_AREA = {
   [AREAS.MANAGE]: manageNavigation,
-  [AREAS.PROFESSIONAL]: professionalNavigation,
 };
 
 /**

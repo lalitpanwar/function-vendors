@@ -1,0 +1,10 @@
+enum FunctionType {
+  SHAADI
+  SAGAI
+  MUNDAN
+  JAGRAN
+  BHANDARA
+  TEHRVI
+  BIRTHDAY
+  GRIHA_PRAVESH
+}

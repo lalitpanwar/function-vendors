@@ -84,8 +84,8 @@ function run(label, args, env) {
 }
 
 // ---------------------------------------------------------------- flow
-console.log("\nHathodi: production database setup\n----------------------------------");
-console.log("Use a NEW, EMPTY Neon database (project 'hathodi-prod'), never the development one.\n");
+console.log("\nFunction Vendors: production database setup\n----------------------------------");
+console.log("Use a NEW, EMPTY Neon database (project 'function-vendors-prod'), never the development one.\n");
 
 const connectionString = await ask("Production connection string (typing is hidden): ", { hidden: true });
 const host = hostOf(connectionString);
@@ -135,10 +135,8 @@ try {
     "tables in the database   ": await count("select count(*)::int n from information_schema.tables where table_schema = 'public'"),
     "roles                    ": await count('select count(*)::int n from "Role"'),
     "permissions              ": await count('select count(*)::int n from "Permission"'),
-    "cities                   ": await count('select count(*)::int n from "City"'),
-    "professions              ": await count('select count(*)::int n from "Profession"'),
     "staff accounts           ": await count('select count(*)::int n from "User"'),
-    "professionals (should be 0)": await count('select count(*)::int n from "Professional"'),
+    "vendors (should be 0)    ": await count('select count(*)::int n from "Vendor"'),
   };
   for (const [label, n] of Object.entries(rows)) console.log(`  ${label} ${n}`);
 } catch (error) {

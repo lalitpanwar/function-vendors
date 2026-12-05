@@ -1,0 +1,8 @@
+enum Area {
+  NANDGRAM
+  SIHANI
+  GHUKNA
+  SEWA_NAGAR
+  PATEL_NAGAR
+  OTHER
+}

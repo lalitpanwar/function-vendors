@@ -3,7 +3,7 @@
  * File: compress-image.js
  *
  * Purpose: shrink a photo in the browser BEFORE uploading it, down to a
- * byte budget (300KB for every upload — see src/data/gallery.js). Phone
+ * byte budget (300KB for every upload — see src/data/image-limits.js). Phone
  * camera photos are 2–8MB; this turns them into a WebP (JPEG fallback) of
  * at most `maxSide` px that fits the budget, so uploads are quick on mobile
  * data and storage stays small. The person never has to resize anything.
@@ -12,7 +12,7 @@
  * -------------------------------------
  */
 
-import { IMAGE_MAX_BYTES } from "@/data/gallery";
+import { IMAGE_MAX_BYTES } from "@/data/image-limits";
 
 const QUALITY_STEPS = [0.82, 0.72, 0.62, 0.52, 0.42];
 const SCALE_STEP = 0.8; // shrink dimensions by 20% when quality alone isn't enough

@@ -5,7 +5,6 @@
  * 
  * RESPONSIBILITIES:
  * - Office Staff Login Provider
- * - Professional Login Provider
  * - Customer Login Provider
  *
  * NOTE:
@@ -13,7 +12,6 @@
  * -------------------------------------
  */
 import Credentials from "next-auth/providers/credentials";
-import { authorizeProfessionalLogin } from "./authorize/professional.authorize";
 import { authorizeOfficeLogin } from "./authorize/office.authorize";
 import { authorizeCustomerLogin } from "./authorize/customer.authorize";
 
@@ -34,23 +32,6 @@ export const officeProvider = Credentials({
     }, //credentials
 
     authorize: authorizeOfficeLogin
-})
-
-export const professionalProvider = Credentials({
-    id: "professional-login",
-    name: "Professional Login",
-
-    credentials: {
-      phone: {
-        label: "Phone",
-        type: "text",
-      },
-      otp: {
-        label: "OTP",
-        type: "text",
-      },
-    }, //credentails
-    authorize:authorizeProfessionalLogin
 })
 
 //Customer Provider
@@ -74,6 +55,5 @@ export const customerProvider = Credentials({
 //Export All Providers
 export const providers = [
     officeProvider,
-    professionalProvider,
     customerProvider,
 ];

@@ -14,25 +14,19 @@ export const roles = [
   {
     code: "EXECUTIVE",
     displayName: "Executive",
-    description: "Create and manage professionals.",
+    description: "Add and edit vendors, import the data-collection sheet.",
     sortOrder: 3,
   },
   {
     code: "VERIFIER",
     displayName: "Verifier",
-    description: "Verify and approve professionals.",
+    description: "Mark vendors as verified after checking them.",
     sortOrder: 4,
-  },
-  {
-    code: "PROFESSIONAL",
-    displayName: "Professional",
-    description: "Service provider account.",
-    sortOrder: 5,
   },
   {
     code: "CUSTOMER",
     displayName: "Customer",
-    description: "Customer account.",
-    sortOrder: 6,
+    description: "Customer account (phone + OTP login).",
+    sortOrder: 5,
   },
 ];

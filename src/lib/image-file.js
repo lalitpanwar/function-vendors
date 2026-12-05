@@ -10,7 +10,7 @@
  * -------------------------------------
  */
 
-import { IMAGE_ALLOWED_TYPES, IMAGE_MAX_BYTES, IMAGE_MIN_BYTES, formatBytes } from "@/data/gallery";
+import { IMAGE_ALLOWED_TYPES, IMAGE_MAX_BYTES, IMAGE_MIN_BYTES, formatBytes } from "@/data/image-limits";
 
 /** @returns "image/jpeg" | "image/png" | "image/webp" | null */
 export function sniffImageType(buffer) {

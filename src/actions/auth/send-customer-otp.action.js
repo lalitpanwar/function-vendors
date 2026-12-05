@@ -29,7 +29,7 @@ import { generateOtp } from "@/services/auth/otp.service";
 import { getRequestClient } from "@/lib/request-ip";
 import { findUserByPhone } from "@/repositories/user/user.repository";
 import { findRolesByUserId } from "@/repositories/user-role/user-role.repository";
-import { isProfessional, isStaff } from "@/middleware/role";
+import { isStaff } from "@/middleware/role";
 import { sendOtpSchema } from "@/validations/auth/send-otp.schema";
 
 export async function sendCustomerOtpAction(phone) {
@@ -42,9 +42,9 @@ export async function sendCustomerOtpAction(phone) {
 
   if (existingUser) {
     const roleCodes = (await findRolesByUserId(existingUser.id)).map((userRole) => userRole.role.code);
-    if (isStaff(roleCodes) || isProfessional(roleCodes)) {
+    if (isStaff(roleCodes)) {
       return errorResponse(
-        "This number is already registered as a staff/professional account. Please use the appropriate login instead.",
+        "This number is already registered as a staff account. Please use the staff login instead.",
         { phone: ["This number belongs to a different account type."] }
       );
     }

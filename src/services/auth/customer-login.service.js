@@ -8,9 +8,9 @@
  * - Verify OTP
  * - Find user by phone — if none exists yet, create a new Customer account
  *   for this phone (no name required upfront)
- * - Refuse a phone already registered as Staff/Professional (defense in
+ * - Refuse a phone already registered as Staff (defense in
  *   depth — send-customer-otp.action.js already blocks this before an OTP
- *   is even sent, but authorize() must never hand out a Staff/Professional
+ *   is even sent, but authorize() must never hand out a Staff
  *   session just because someone typed their own number into the customer
  *   dialog)
  * - Verify account status
@@ -18,7 +18,7 @@
  * -----------------------------------
  */
 
-import { isProfessional, isStaff } from "@/middleware/role";
+import { isStaff } from "@/middleware/role";
 import { findUserByPhone, markPhoneVerified } from "@/repositories/user/user.repository";
 import { findRolesByUserId } from "@/repositories/user-role/user-role.repository";
 import { verifyOtp } from "@/services/auth/otp.service";
@@ -40,7 +40,7 @@ export async function authenticateCustomerUser(phone, otp) {
     user = await findUserByPhone(phone);
   } else {
     const roleCodes = (await findRolesByUserId(user.id)).map((userRole) => userRole.role.code);
-    if (isStaff(roleCodes) || isProfessional(roleCodes)) {
+    if (isStaff(roleCodes)) {
       return null;
     }
   }

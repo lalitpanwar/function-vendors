@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/shared/PasswordInput";
-import { ROUTES } from "@/lib/routes";
 
 const initialState = {
   success: false,
@@ -33,17 +32,12 @@ export default function OfficeLoginForm({ notice }) {
 
       <div className="space-y-1.5">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" name="email" defaultValue={state?.values?.email ?? ""} placeholder="you@hathodi.com" />
+        <Input id="email" type="email" name="email" defaultValue={state?.values?.email ?? ""} placeholder="you@example.com" />
         {state?.errors?.email && <p className="text-sm text-destructive">{state.errors.email}</p>}
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-          <Link href={ROUTES.auth.forgotPassword} className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">
-            Forgot password?
-          </Link>
-        </div>
+        <Label htmlFor="password">Password</Label>
         <PasswordInput id="password" name="password" />
         {state?.errors?.password && <p className="text-sm text-destructive">{state.errors.password}</p>}
       </div>

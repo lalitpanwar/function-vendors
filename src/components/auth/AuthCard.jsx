@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Hammer } from "lucide-react";
+import { Store } from "lucide-react";
+import { SITE_NAME } from "@/lib/seo";
 
 /**
  * AuthCard
  *
- * Shared shell for every login page (office + professional) — centered
+ * Shared shell for every login page (staff login) — centered
  * branded card over a soft gradient backdrop. Always light-themed (see the
  * `.force-light` wrapper in the (auth) layout) since these pages have no
  * theme toggle.
@@ -27,9 +28,9 @@ export function AuthCard({ icon: Icon, title, description, topRight, children })
         <div className="mb-6 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex size-9 items-center justify-center rounded-xl bg-logo text-white shadow-md">
-              <Hammer className="size-4.5 -rotate-12" strokeWidth={2.4} />
+              <Store className="size-4.5" strokeWidth={2.4} />
             </span>
-            <span className="font-heading text-lg font-semibold tracking-tight">Hathodi</span>
+            <span className="font-heading text-lg font-semibold tracking-tight">{SITE_NAME}</span>
           </Link>
           {topRight}
         </div>

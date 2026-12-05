@@ -2,14 +2,14 @@
  * ----------------------------------
  * File: update-own-user-basic-info.service.js
  *
- * Purpose: a signed-in user (staff or professional) edits their own
+ * Purpose: a signed-in user (staff or customer) edits their own
  * name/email/phone — the fields every account type shares on User,
  * regardless of whether they're an Employee or a Professional.
  *
  * RESPONSIBILITIES:
  * - Validate User Exists
  * - Refuse to change whichever field is this account's sign-in ID — email
- *   for staff (office login), phone for professionals/customers (OTP login)
+ *   for staff (office login), phone for customers (OTP login)
  *   — since the whole system trusts that value as unique and unchanging
  * - Phone/Email Exists (excluding this user)
  * - Update User
@@ -20,7 +20,7 @@
  */
 
 import { errorResponse, successResponse } from "@/lib/apiResponse";
-import { isCustomer, isProfessional, isStaff } from "@/middleware/role";
+import { isCustomer, isStaff } from "@/middleware/role";
 import { findUserByEmail, findUserByID, findUserByPhone, updateUserRecord } from "@/repositories/user/user.repository";
 import { findRolesByUserId } from "@/repositories/user-role/user-role.repository";
 
@@ -39,7 +39,7 @@ export async function updateOwnUserBasicInfo(userId, data) {
     });
   }
 
-  if ((isProfessional(roleCodes) || isCustomer(roleCodes)) && data.phone !== currentUser.phone) {
+  if (isCustomer(roleCodes) && data.phone !== currentUser.phone) {
     return errorResponse("Phone number is your sign-in ID and can't be changed here.", {
       phone: ["Phone number can't be changed here."],
     });

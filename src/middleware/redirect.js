@@ -6,7 +6,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { isStaff, isProfessional, isCustomer } from "./role";
+import { isStaff, isCustomer } from "./role";
 
 //Redirect to `pathname`. With withCallbackUrl, remembers the page the user was trying to reach.
 export function redirectTo(request, pathname, { withCallbackUrl = false } = {}) {
@@ -24,7 +24,5 @@ export function redirectTo(request, pathname, { withCallbackUrl = false } = {}) 
 //Where a logged-in user belongs, based on their roles.
 export function getHomeForRoles(roles = []) {
   if (isStaff(roles)) return "/dashboard/manage/overview";
-  if (isProfessional(roles)) return "/dashboard/professional/overview";
-  if (isCustomer(roles)) return "/my-contacts";
   return "/";
 }

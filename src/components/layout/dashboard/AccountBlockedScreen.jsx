@@ -19,19 +19,7 @@ const COPY = {
   disabled: {
     en: {
       title: "Your account is disabled",
-      body: "You no longer have access to the Hathodi dashboard. If you think this is a mistake, please contact your manager or the admin.",
-      logout: "Log out",
-    },
-  },
-  blocked: {
-    hi: {
-      title: "आपका खाता बंद कर दिया गया है",
-      body: "आपकी प्रोफ़ाइल ग्राहकों को नहीं दिख रही है और आप बदलाव नहीं कर सकते। अगर आपको लगता है कि यह गलती है, तो Hathodi सपोर्ट से संपर्क करें।",
-      logout: "लॉग आउट",
-    },
-    en: {
-      title: "Your account has been blocked",
-      body: "Your profile is hidden from customers and can't be edited. If you think this is a mistake, please contact Hathodi support.",
+      body: "You no longer have access to the admin dashboard. If you think this is a mistake, please contact your manager or the admin.",
       logout: "Log out",
     },
   },
@@ -39,8 +27,7 @@ const COPY = {
 
 /**
  * Full-page replacement for the dashboard when the signed-in account has
- * been switched off since sign-in (terminated/suspended staff, blocked
- * professional). The JWT is still valid until it expires, so this is what
+ * been switched off since sign-in (disabled staff). The JWT is still valid until it expires, so this is what
  * makes the change take effect on the very next page load.
  */
 export function AccountBlockedScreen({ kind, lang = "en" }) {

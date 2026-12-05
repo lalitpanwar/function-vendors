@@ -47,3 +47,4 @@ next-env.d.ts
 # local server logs
 *.log
 *.err
+!.env.example

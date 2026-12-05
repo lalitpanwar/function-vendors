@@ -18,7 +18,7 @@ export default async function UsersPage() {
         <EmptyState
           icon={UsersIcon}
           title="No users found"
-          description="Users created via Employees or Professionals will show up here."
+          description="Staff and customer accounts show up here."
         />
       ) : (
         <UsersTable data={rows} />

@@ -13,6 +13,5 @@ export function formatUserRow(user) {
       ? user.roles.map((userRole) => userRole.role.displayName).join(", ")
       : "No role",
     status: user.isActive ? "Active" : "Inactive",
-    isEmployee: !!user.employee,
   };
 }

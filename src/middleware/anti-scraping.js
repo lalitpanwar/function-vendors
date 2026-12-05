@@ -2,13 +2,10 @@
  * -------------------------------------------------------------
  * File: anti-scraping.js
  *
- * Purpose: interim protection for the marketplace's public pages (profession
- * listings, city pages, professional profiles) against bulk scraping — this
- * is a stop-gap until the real SMS gateway is wired up (a few days out),
- * which will make the phone-reveal OTP+credit gate itself a strong barrier.
- * Until then, all the *rest* of a profile (name, bio, services, prices,
- * areas) sits in plain HTML with no gate at all — this file is what protects
- * that.
+ * Purpose: protection for the public directory pages (category x area
+ * listings, vendor pages) against bulk scraping. Vendor names, rates and
+ * phone numbers sit in plain HTML, so this file is what keeps scraper tools
+ * from copying the directory.
  *
  * RESPONSIBILITIES:
  * - Recognize known scraping-tool User-Agents and block them

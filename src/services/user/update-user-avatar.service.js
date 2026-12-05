@@ -24,18 +24,9 @@ import {
   uploadImageBuffer,
 } from "@/lib/cloudinary";
 import { findUserByID, updateUserRecord } from "@/repositories/user/user.repository";
-import { findEmployeeByUserID } from "@/repositories/employee/employee.repository";
-import { findProfessionalByUserId } from "@/repositories/professional/professional.repository";
 import { readUploadedImage } from "@/lib/image-file";
 
 
-// professionals/<PRF…>, staff/<EMP…>, or users/<id> — see src/lib/cloudinary.js
-async function avatarFolderFor(userId) {
-  const [professional, employee] = await Promise.all([findProfessionalByUserId(userId), findEmployeeByUserID(userId)]);
-  if (professional) return cloudinaryFolders.professional(professional.professionalCode);
-  if (employee) return cloudinaryFolders.staff(employee.employeeCode);
-  return cloudinaryFolders.user(userId);
-}
 
 export async function updateUserAvatar(userId, file) {
   if (!isCloudinaryConfigured()) {
@@ -52,7 +43,7 @@ export async function updateUserAvatar(userId, file) {
 
   let url, publicId;
   try {
-    ({ url, publicId } = await uploadImageBuffer(buffer, { folder: await avatarFolderFor(userId), publicId: "avatar" }));
+    ({ url, publicId } = await uploadImageBuffer(buffer, { folder: cloudinaryFolders.user(userId), publicId: "avatar" }));
   } catch (error) {
     console.error("Avatar upload to Cloudinary failed:", error?.message ?? error);
     return errorResponse("Photo upload failed. Please try again.");

@@ -21,7 +21,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Marketplace display face (headings) and Devanagari face (Hindi accents) —
+// Display face (headings) and Devanagari face (Hindi accents) —
 // exposed as --font-display / --font-hindi in globals.css.
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -45,20 +45,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 // Site-wide defaults. Pages set their own title/description/canonical; the
-// Open Graph / Twitter card image comes from app/opengraph-image.jsx (and a
-// per-professional one on profile pages).
+// Open Graph / Twitter card image comes from app/opengraph-image.jsx.
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
   applicationName: SITE_NAME,
-  category: "Home services",
+  category: "Local directory",
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    locale: "en_IN",
+    locale: "hi_IN",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: DEFAULT_DESCRIPTION,
   },
@@ -85,7 +84,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en-IN"
+      lang="hi-IN"
       className={`${inter.variable} ${plusJakarta.variable} ${mukta.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -101,7 +100,7 @@ export default function RootLayout({ children }) {
           {/* Tooltips live in the dashboard sidebar, which brings its own
               TooltipProvider — keeping it out of here keeps the public site lighter. */}
           {children}
-          {/* One floating "back to top" for the whole site (marketplace, blog, dashboard). */}
+          {/* One floating "back to top" for the whole site (public site and dashboard). */}
           <BackToTop />
           <Toaster richColors closeButton position="top-right" />
         </ThemeProvider>

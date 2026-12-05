@@ -7,10 +7,10 @@ import { permissions } from "./data/permissions.data.js";
 const DEFAULT_ROLE_PERMISSIONS = {
   // Everything except MANAGE_ROLES — role/permission management is Super-Admin-only.
   ADMIN: permissions.map((p) => p.code).filter((code) => code !== "MANAGE_ROLES"),
-  // Can create/edit/update/suspend professional profiles, but not touch other staff.
-  EXECUTIVE: ["MANAGE_PROFESSIONALS", "MANAGE_PROFESSIONAL_STATUS"],
-  // Can review a professional's documents and approve/reject their profile.
-  VERIFIER: ["VERIFY_PROFESSIONALS"],
+  // Day-to-day data entry: add/edit vendors and import the sheet.
+  EXECUTIVE: ["MANAGE_VENDORS", "IMPORT_VENDORS"],
+  // Can mark a vendor verified/featured, nothing else.
+  VERIFIER: ["VERIFY_VENDORS"],
 };
 
 export async function seedPermissions(prisma) {

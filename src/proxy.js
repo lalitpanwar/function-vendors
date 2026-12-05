@@ -7,12 +7,10 @@
  * to the Node.js runtime (not Edge).
  *
  * Purpose:
- * - Gate /dashboard/manage/* and /dashboard/professional/* to their
- *   matching role, and keep already-logged-in users off the login pages.
- *   Customers don't have a gated dashboard prefix — they authenticate via
- *   an in-marketplace dialog (see CustomerAuthDialog) and /my-contacts
- *   guards itself inline.
- * - Interim anti-scraping for the public marketplace pages (see
+ * - Gate /dashboard/manage/* to staff roles, and keep already-logged-in users off the login pages.
+ *   Customers have no dashboard — they sign in with phone + OTP on the
+ *   public site.
+ * - Interim anti-scraping for the public directory pages (see
  *   src/middleware/anti-scraping.js) — blocks known scraper User-Agents and
  *   rate-limits everyone else, while never touching real search-engine/
  *   link-preview bots. Temporary until the real SMS gateway is live and the
@@ -23,8 +21,8 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-import { isLoginRoute, isManageRoute, isProfessionalRoute } from "@/middleware/auth";
-import { isCustomer, isProfessional, isStaff } from "@/middleware/role";
+import { isLoginRoute, isManageRoute } from "@/middleware/auth";
+import { isCustomer, isStaff } from "@/middleware/role";
 import { getHomeForRoles, redirectTo } from "@/middleware/redirect";
 import { getClientIp, isAllowedBot, isBlockedScraper, isRateLimited, isRscRequest } from "@/middleware/anti-scraping";
 
@@ -50,29 +48,23 @@ export default auth((req) => {
   //Already logged in with a usable role — keep them off the login screens.
   //(A session with no recognized role — e.g. stale/pre-role-embedding cookie —
   //is treated as not really logged in here, so it can still reach the login form.)
-  if (isLoginRoute(pathname) && session && (isStaff(roles) || isProfessional(roles) || isCustomer(roles))) {
+  if (isLoginRoute(pathname) && session && (isStaff(roles) || isCustomer(roles))) {
     return redirectTo(req, getHomeForRoles(roles));
   }
 
   const needsManageAccess = isManageRoute(pathname);
-  const needsProfessionalAccess = isProfessionalRoute(pathname);
 
-  if (!needsManageAccess && !needsProfessionalAccess) {
+  if (!needsManageAccess) {
     return;
   }
 
   //Not logged in at all
   if (!session) {
-    const loginPath = needsManageAccess ? "/login/office" : "/login/professional";
-    return redirectTo(req, loginPath, { withCallbackUrl: true });
+    return redirectTo(req, "/login/office", { withCallbackUrl: true });
   }
 
   //Logged in, but wrong area for their role
-  if (needsManageAccess && !isStaff(roles)) {
-    return redirectTo(req, getHomeForRoles(roles));
-  }
-
-  if (needsProfessionalAccess && !isProfessional(roles)) {
+  if (!isStaff(roles)) {
     return redirectTo(req, getHomeForRoles(roles));
   }
 });
@@ -80,7 +72,7 @@ export default auth((req) => {
 export const config = {
   matcher: [
     // Everything except Next.js internals, API routes and static image
-    // files — this needs to cover the marketplace pages too (for
+    // files — this needs to cover the public pages too (for
     // anti-scraping), not just /dashboard and /login as before. Images in
     // /public must stay out: next/image's optimizer fetches them internally
     // with no browser User-Agent, which anti-scraping would block.

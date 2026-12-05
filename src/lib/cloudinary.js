@@ -20,22 +20,16 @@ export const CLOUDINARY_NOT_CONFIGURED_MESSAGE =
 
 /**
  * Folder layout in Cloudinary — every upload lives under one root
- * (CLOUDINARY_FOLDER, default "hathodi"; use e.g. "hathodi-dev" locally so
- * test uploads never mix with real ones), grouped by who owns it:
+ * (CLOUDINARY_FOLDER, default "vendors"; use e.g. "vendors-dev" locally so
+ * test uploads never mix with real ones):
  *
- *   <root>/professionals/<PRF000025>/avatar
- *   <root>/professionals/<PRF000025>/gallery/<auto id>
- *   <root>/staff/<EMP0003>/avatar
- *   <root>/users/<userId>/avatar            (customers / anyone else)
- *   <root>/catalog/<auto id>
+ *   <root>/<vendorId>/<auto id>     vendor photos
+ *   <root>/users/<userId>/avatar    staff / customer profile photos
  */
 export const cloudinaryFolders = {
-  root: () => process.env.CLOUDINARY_FOLDER || "hathodi",
-  professional: (professionalCode) => `${cloudinaryFolders.root()}/professionals/${professionalCode}`,
-  professionalGallery: (professionalCode) => `${cloudinaryFolders.professional(professionalCode)}/gallery`,
-  staff: (employeeCode) => `${cloudinaryFolders.root()}/staff/${employeeCode}`,
+  root: () => process.env.CLOUDINARY_FOLDER || "vendors",
+  vendor: (vendorId) => `${cloudinaryFolders.root()}/${vendorId}`,
   user: (userId) => `${cloudinaryFolders.root()}/users/${userId}`,
-  catalog: () => `${cloudinaryFolders.root()}/catalog`,
 };
 
 /**

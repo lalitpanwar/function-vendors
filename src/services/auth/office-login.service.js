@@ -23,7 +23,6 @@
 
 import { comparePassword } from "@/lib/bcrypt";
 import { findUserByEmail } from "@/repositories/user/user.repository";
-import { touchEmployeeLastLogin } from "@/repositories/employee/employee.repository";
 
 export async function authenticateOfficeUser(email, password) {
 //Auth.js null ka mtlb authentication failed
@@ -50,7 +49,6 @@ export async function authenticateOfficeUser(email, password) {
     }
 
     // Authenticate Successful
-    await touchEmployeeLastLogin(user.id);
     return user;
 
 }

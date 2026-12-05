@@ -2,8 +2,7 @@
  * ----------------------------------
  * File: update-users-active.action.js
  *
- * Purpose: bulk activate/deactivate users from the manage panel (Users or
- * Employees list)
+ * Purpose: bulk activate/deactivate users from the manage panel (Users list)
  *
  * RESPONSIBILITIES:
  * - Update Users' Active Flag
@@ -33,7 +32,6 @@ export async function updateUsersActiveAction(ids, isActive) {
 
   if (result.success) {
     revalidatePath(ROUTES.manage.users);
-    revalidatePath(ROUTES.manage.employees);
     revalidatePath(ROUTES.manage.overview);
   }
 

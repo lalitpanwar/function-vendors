@@ -2,9 +2,10 @@ import { isIndexingEnabled } from "./src/lib/indexing.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Dev only: lets a phone on the same Wi-Fi open the dev server at
-  // http://192.168.1.37:3000 (this laptop's LAN IP — update it if the IP
-  // changes; check with `ipconfig`). Has no effect on production builds.
+  // Keeps the app portable to a VPS (node server.js from .next/standalone).
+  output: "standalone",
+  // Dev only: lets a phone on the same Wi-Fi open the dev server at the
+  // laptop's LAN IP (update it if the IP changes; check with `ipconfig`).
   allowedDevOrigins: ["192.168.1.37"],
   images: {
     // 75 is the default; 40 is for photos hidden under a dark overlay (home hero).
@@ -23,17 +24,6 @@ const nextConfig = {
           // Not launched yet: also say it in the HTTP headers, which covers every URL (images, files, API too).
           ...(isIndexingEnabled() ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }]),
         ],
-      },
-    ];
-  },
-  async redirects() {
-    return [
-      // Old blog link for the Hindi list; Hindi now lives at its own URL.
-      {
-        source: "/blog",
-        has: [{ type: "query", key: "lang", value: "hi" }],
-        destination: "/hi/blog",
-        permanent: true,
       },
     ];
   },

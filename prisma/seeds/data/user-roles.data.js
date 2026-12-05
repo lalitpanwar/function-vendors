@@ -1,4 +1,4 @@
-import { ADMIN_EMAIL, DEMO_EMPLOYEE_EMAIL } from "./users.data.js";
+import { ADMIN_EMAIL, DEMO_EXECUTIVE_EMAIL } from "./users.data.js";
 
 export const userRoles = [
   {
@@ -6,7 +6,7 @@ export const userRoles = [
     roleCode: "SUPER_ADMIN",
   },
   {
-    userEmail: DEMO_EMPLOYEE_EMAIL,
+    userEmail: DEMO_EXECUTIVE_EMAIL,
     roleCode: "EXECUTIVE",
   },
 ];

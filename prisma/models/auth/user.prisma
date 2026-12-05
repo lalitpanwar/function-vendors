@@ -15,14 +15,7 @@ model User {
   registrationSource     RegistrationSource?
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
-  employee               Employee?
-  customerLeads          Lead[]                 @relation("CustomerLeads")
-  notifications          Notification[]
-  professional           Professional?
-  professionalReviews    ProfessionalReview[]
   roles                  UserRole[]
-  professionalActivities ProfessionalActivity[] @relation("ProfessionalActivityActor")
-  authTokens             AuthToken[]
 
   @@index([isActive])
   @@index([phoneVerified])

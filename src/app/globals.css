@@ -87,7 +87,7 @@
   --ring: oklch(0.708 0.01 56);
   /* Reading text — a step softer than --foreground (headings). */
   --body-text: oklch(0.373 0.01 56);
-  --chart-1: #6a3fd6;
+  --chart-1: #c2410c;
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.212 25.33);
@@ -118,8 +118,8 @@
      Defined globally so the color-* utilities resolve, but only marketplace
      code uses them. */
   /* The one splash of colour: logo tile and key action buttons (OTP / verify). */
-  --logo: #6a3fd6;
-  --logo-deep: #5630b8;
+  --logo: #c2410c;
+  --logo-deep: #9a3412;
   --brand: #111827;
   --brand-deep: #27272a;
   /* Light tints of the brand for backgrounds and hairlines. */

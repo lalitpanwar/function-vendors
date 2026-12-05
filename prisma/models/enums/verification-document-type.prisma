@@ -1,8 +1,0 @@
-// Which document a Verifier saw during a VIDEO verification call — only a
-// record of what was shown on camera. Hathodi never stores the document
-// number or an image of it (Aadhaar copies must not be kept).
-enum VerificationDocumentType {
-  AADHAAR
-  VOTER_ID
-  DRIVING_LICENSE
-}

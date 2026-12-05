@@ -1,7 +1,0 @@
-enum ProfessionalStatus {
-  PENDING
-  ACTIVE
-  REJECTED
-  SUSPENDED
-  BLOCKED
-}

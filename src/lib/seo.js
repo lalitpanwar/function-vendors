@@ -10,29 +10,29 @@
  * -------------------------------------
  */
 
-export const SITE_NAME = "Hathodi";
-export const SITE_NAME_HI = "हथौड़ी";
+export const SITE_NAME = "Function Vendors";
+export const SITE_NAME_HI = "फंक्शन वेंडर्स";
 
-export const SITE_TAGLINE = "Find trusted local professionals near you";
+export const SITE_TAGLINE = "Ghaziabad ke function vendors ek jagah";
 
 export const DEFAULT_DESCRIPTION =
-  "Find verified electricians, plumbers, carpenters, painters and more near you. Every professional is checked on a call — compare prices and service areas, then call them directly.";
+  "Ghaziabad me shaadi, sagai, mundan, jagran aur bhandara ke liye marriage hall, tent house, halwai, DJ aur decorator ke rate aur phone number ek jagah.";
 
 export const DEFAULT_KEYWORDS = [
-  "electrician near me",
-  "plumber near me",
-  "carpenter near me",
-  "painter near me",
-  "verified professionals",
-  "local services India",
-  "home repair",
-  "karigar",
-  "Hathodi",
+  "marriage hall in Ghaziabad",
+  "tent house Ghaziabad",
+  "halwai Ghaziabad",
+  "DJ Ghaziabad",
+  "shaadi vendors",
+  "function vendors",
+  "Nandgram",
+  "Sihani",
+  "Ghukna",
 ];
 
 // Same values as the --brand* variables in app/globals.css (OG images and emails cannot read CSS variables).
-// Logo tile / hammer: the one purple, same as --logo in globals.css.
-export const LOGO_COLOR = "#6a3fd6";
+// Logo tile: the one accent colour, same as --logo in globals.css.
+export const LOGO_COLOR = "#c2410c";
 export const BRAND_COLOR = "#111827";
 export const BRAND_COLOR_DEEP = "#000000";
 export const BRAND_SOFT_COLOR = "#f5f5f6";
@@ -50,7 +50,7 @@ export const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERI
  * replaces the root one entirely, hence siteName/locale/type are repeated.
  *
  * @example
- *   export const metadata = withSocial({ title: "About | Hathodi", description: "…", alternates: { canonical: "/about" } });
+ *   export const metadata = withSocial({ title: "About | Function Vendors", description: "…", alternates: { canonical: "/about" } });
  */
 // The site-wide share image (app/opengraph-image.jsx). A page's own
 // `openGraph` object replaces the inherited one — image included — so it's
@@ -64,7 +64,7 @@ const DEFAULT_SHARE_IMAGE = {
 
 /**
  * @param options.defaultImage false on routes that ship their own
- *   opengraph-image file (e.g. professional profiles), so theirs is used.
+ *   opengraph-image file (e.g. vendor pages), so theirs is used.
  */
 export function withSocial(meta, { defaultImage = true } = {}) {
   const url = meta.alternates?.canonical;
@@ -73,7 +73,7 @@ export function withSocial(meta, { defaultImage = true } = {}) {
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      locale: "en_IN",
+      locale: "hi_IN",
       title: meta.title,
       description: meta.description,
       ...(url && { url }),
@@ -107,7 +107,7 @@ export function clampText(text, max = DESCRIPTION_MAX) {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max * 0.6))}…`;
 }
 
-/** "<title> | Hathodi" — the suffix is dropped when it would push the title past ~62 characters. */
+/** "<title> | Function Vendors" — the suffix is dropped when it would push the title past ~62 characters. */
 export function buildTitle(title) {
   if (title.includes(SITE_NAME)) return clampText(title, TITLE_MAX);
   const full = `${title} | ${SITE_NAME}`;
@@ -116,7 +116,7 @@ export function buildTitle(title) {
 
 /**
  * Complete metadata for a page, built from plain facts:
- *   title, description  — written by a template in lib/seo-templates.js
+ *   title, description  — written by the page itself
  *   path                — the page's own path; becomes the canonical URL
  *   keywords            — optional
  *   noindex             — keep out of search results (thin or private pages)
