@@ -68,13 +68,16 @@ model Vendor {
 }
 
 model PriceItem {
-  id       String @id @default(cuid())
-  vendorId String
-  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  label    String // "Veg per plate", "Tent 100 log", "20L camper"
-  min      Int    // rupees
-  max      Int?
-  unit     String // per plate, per 100 log, per din, per function, per ghanta, per camper, per tanker
+  id        String    @id @default(cuid())
+  vendorId  String
+  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  kind      PriceKind @default(SERVICE)   // any vendor can have both services and products
+  presetKey String?   // stable id from category config, null for custom items
+  label     String    // "Bridal makeup", "20L camper", "Veg per plate"
+  note      String?   // "HD + hairstyle included"
+  min       Int       // rupees
+  max       Int?
+  unit      String    // per function, per plate, per 100 log, per din, per ghanta, per camper, per kursi per din
 }
 
 enum Category {
@@ -103,6 +106,8 @@ enum FunctionType { SHAADI SAGAI MUNDAN JAGRAN BHANDARA TEHRVI BIRTHDAY GRIHA_PR
 enum Plan { FREE FEATURED }
 
 enum VendorStatus { PENDING APPROVED REJECTED }
+
+enum PriceKind { SERVICE PRODUCT }
 ```
 
 ## 5. Category-specific fields (config-driven)
@@ -144,6 +149,12 @@ export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
   ],
 };
 ```
+
+### Services and products
+
+- Every vendor form has two lists, **Services** and **Products**, whatever the category. Staff can add items to either. A rented item (tent chair) is a product with unit "per kursi per din".
+- Each category config also has `pricePresets`: suggested items `{ key, label, kind, unit }`. Choosing a preset fills `presetKey`, `label`, `kind` and `unit`; staff only enter the rate. "Khud likho" adds a custom item (no `presetKey`).
+- The vendor page shows the two lists under separate headings. Filters and SEO use `presetKey`, never the label, so renaming a label in config is safe.
 
 Build a helper `buildDetailsSchema(category)` that turns this config into a Zod schema. Unknown keys are stripped.
 

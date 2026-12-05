@@ -1,0 +1,7 @@
+// What a price line is. Any vendor, of any category, can have both kinds:
+// a phool wala sells garlands (PRODUCT) and decorates a mandap (SERVICE);
+// a tent house hires out chairs (PRODUCT, unit "per kursi per din").
+enum PriceKind {
+  SERVICE
+  PRODUCT
+}
