@@ -386,13 +386,19 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label>Areas they serve</Label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label>Areas they serve</Label>
+                  <Badge variant="secondary">Select multiple</Badge>
+                  <span className="text-xs text-muted-foreground">{form.serviceArea.length} selected</span>
+                </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => changeServedAreas(form.serviceArea.length === AREAS.length ? [] : [...AREAS])}>
                   {form.serviceArea.length === AREAS.length ? "Clear" : "Select all"}
                 </Button>
               </div>
               <ToggleChips options={areaOptions} value={form.serviceArea} locked={form.area ? [form.area] : []} onChange={changeServedAreas} />
-              {form.area && <p className="text-xs text-muted-foreground">The shop area (with the lock) is always included.</p>}
+              <p className="text-xs text-muted-foreground">
+                Tap every area this vendor can serve. Customers in each selected area will find this vendor.{form.area ? " The shop area (with the lock) is always included." : ""}
+              </p>
             </div>
           </Section>
 
