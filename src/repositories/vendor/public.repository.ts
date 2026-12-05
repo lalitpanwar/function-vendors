@@ -16,6 +16,8 @@ const cardSelect = {
   plan: true,
   description: true,
   functions: true,
+  photos: true,
+  profilePhoto: true,
   prices: {
     select: { min: true, max: true, unit: true, catalogItem: { select: { name: true, kind: true } } },
     orderBy: { catalogItem: { sortOrder: "asc" } },

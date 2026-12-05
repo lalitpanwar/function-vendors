@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { COMMON_UNITS, AREA_META, AREAS, CATEGORIES, CATEGORY_META, FUNCTIONS, FUNCTION_META, VENDOR_STATUSES, VENDOR_STATUS_META } from "@/lib/taxonomy";
 import { getCategoryFields } from "@/lib/vendor-fields";
 import { CategoryDetails } from "./CategoryDetails";
+import { PhotoSection } from "./PhotoSection";
 import { PriceSection } from "./PriceSection";
 import { ToggleChips } from "./ToggleChips";
 import { emptyVendorForm, type CatalogOption, type FormErrors, type VendorFormState } from "./types";
@@ -32,6 +33,9 @@ type Props = {
   canApprove: boolean;
   canVerify: boolean;
   listHref: string;
+  /** Server-built image URLs for photos already saved. */
+  photoPreviews?: Record<string, string>;
+  photosEnabled: boolean;
 };
 
 const areaOptions = AREAS.map((value) => ({ value, label: AREA_META[value].label }));
@@ -52,14 +56,22 @@ function Section({ step, title, description, children }: { step: number; title: 
   );
 }
 
+/** 25 chars, lowercase letters and digits: same shape as a cuid, so it can become the vendor id. */
+function newDraftId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(25));
+  return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+}
+
 function FieldError({ message }: { message?: string }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
 
-export default function VendorForm({ mode, vendorId, initial, catalog: initialCatalog, canApprove, canVerify, listHref }: Props) {
+export default function VendorForm({ mode, vendorId, initial, catalog: initialCatalog, canApprove, canVerify, listHref, photoPreviews = {}, photosEnabled }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<VendorFormState>(initial ?? { ...emptyVendorForm, status: canApprove ? "APPROVED" : "PENDING" });
   const [catalog, setCatalog] = useState(initialCatalog);
+  const [draftId, setDraftId] = useState(newDraftId);
+  const [previews, setPreviews] = useState(photoPreviews);
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -90,6 +102,9 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   function payload() {
     const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
     return {
+      ...(mode === "create" ? { id: draftId } : {}),
+      photos: form.photos,
+      profilePhoto: form.profilePhoto,
       name: form.name,
       category: form.category,
       phone: form.phone,
@@ -122,6 +137,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
         toast.success(result.message);
         if (mode === "create" && another) {
           setForm({ ...emptyVendorForm, status: canApprove ? "APPROVED" : "PENDING", category: form.category, area: form.area });
+          setPreviews({});
+          setDraftId(newDraftId());
           setErrors({});
           topRef.current?.scrollIntoView({ behavior: "smooth" });
           return;
@@ -271,7 +288,20 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             </datalist>
           </Section>
 
-          <Section step={hasDetails ? 6 : 5} title="Aur jaankari" description="Optional.">
+          <Section step={hasDetails ? 6 : 5} title="Photos" description="Profile photo aur gallery. Customer ko vendor page par dikhegi.">
+            <PhotoSection
+              vendorId={mode === "edit" && vendorId ? vendorId : draftId}
+              photos={form.photos}
+              profilePhoto={form.profilePhoto}
+              previews={previews}
+              enabled={photosEnabled}
+              error={errors.photos}
+              onChange={(next) => setForm((prev) => ({ ...prev, ...next }))}
+              onPreview={(id, url) => setPreviews((prev) => ({ ...prev, [id]: url }))}
+            />
+          </Section>
+
+          <Section step={hasDetails ? 7 : 6} title="Aur jaankari" description="Optional.">
             <div className="space-y-1.5">
               <Label htmlFor="description">Vendor ke baare me</Label>
               <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 line: kya khaas hai, kitne saal se kaam kar rahe hain" />

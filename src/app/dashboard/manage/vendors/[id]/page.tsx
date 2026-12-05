@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
 import VendorForm from "@/components/vendors/VendorForm";
 import type { VendorFormState } from "@/components/vendors/types";
+import { cloudinaryUrl } from "@/lib/cloudinary-image";
+import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { requireAccess } from "@/lib/access";
 import { requirePagePermission } from "@/lib/rbac";
 import { ROUTES } from "@/lib/routes";
@@ -58,7 +60,15 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
     rejectionReason: vendor.rejectionReason ?? "",
     verified: vendor.verified,
     plan: vendor.plan,
+    photos: vendor.photos,
+    profilePhoto: vendor.profilePhoto,
   };
+
+  const photoPreviews: Record<string, string> = {};
+  for (const id of [...vendor.photos, ...(vendor.profilePhoto ? [vendor.profilePhoto] : [])]) {
+    const url = cloudinaryUrl(id, "thumb");
+    if (url) photoPreviews[id] = url;
+  }
 
   return (
     <div className="space-y-6">
@@ -71,6 +81,8 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
         canApprove={canApprove}
         canVerify={access.can("VERIFY_VENDORS")}
         listHref={ROUTES.manage.vendors}
+        photoPreviews={photoPreviews}
+        photosEnabled={isCloudinaryConfigured()}
       />
     </div>
   );

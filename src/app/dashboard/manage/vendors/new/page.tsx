@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/shared/PageHeader";
 import VendorForm from "@/components/vendors/VendorForm";
+import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { requireAccess } from "@/lib/access";
 import { requirePagePermission } from "@/lib/rbac";
 import { ROUTES } from "@/lib/routes";
@@ -22,6 +23,7 @@ export default async function NewVendorPage() {
         canApprove={canApprove}
         canVerify={access.can("VERIFY_VENDORS")}
         listHref={ROUTES.manage.vendors}
+        photosEnabled={isCloudinaryConfigured()}
       />
     </div>
   );

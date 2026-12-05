@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import cloudinary, { cloudinaryFolders } from "@/lib/cloudinary";
 import { fail, invalid, ok } from "@/lib/result";
 import { randomSuffix, slugify } from "@/lib/slug";
 import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
@@ -7,6 +8,7 @@ import { findCatalogItemBySlug, findCatalogItemsByIds, createCatalogItem } from 
 import {
   createVendorRecord,
   findDuplicateVendor,
+  findVendorExists,
   findVendorById,
   findVendorBySlug,
   updateVendorRecord,
@@ -39,7 +41,7 @@ async function uniqueSlug(input: Pick<VendorInput, "name" | "category" | "area">
 }
 
 /** Validates everything the form sends, including category details and catalog picks. */
-async function parseVendor(raw: unknown, actor: Actor) {
+async function parseVendor(raw: unknown, actor: Actor, vendorId: string | undefined) {
   const parsed = vendorInputSchema.safeParse(raw);
   if (!parsed.success) return { error: invalid(flattenIssues(parsed.error.issues)) };
   const input = parsed.data;
@@ -48,6 +50,13 @@ async function parseVendor(raw: unknown, actor: Actor) {
   if (!details.success) {
     const errors = flattenIssues(details.error.issues);
     return { error: invalid(Object.fromEntries(Object.entries(errors).map(([k, v]) => [`details.${k}`, v]))) };
+  }
+
+  // Every photo must sit in THIS vendor's own Cloudinary folder: nobody can attach another vendor's image.
+  const allPhotos = [...input.photos, ...(input.profilePhoto ? [input.profilePhoto] : [])];
+  const folder = vendorId ? `${cloudinaryFolders.vendor(vendorId)}/` : null;
+  if (allPhotos.length && (!folder || allPhotos.some((id) => !id.startsWith(folder) || id.includes("..")))) {
+    return { error: invalid({ photos: "Photo galat jagah ki hai. Dobara upload karo." }) };
   }
 
   const items = input.prices.length ? await findCatalogItemsByIds(input.prices.map((p) => p.catalogItemId)) : [];
@@ -70,7 +79,12 @@ async function parseVendor(raw: unknown, actor: Actor) {
 export async function createVendor(raw: unknown, actor: Actor) {
   if (!can(actor, "MANAGE_VENDORS")) return fail("Aapko vendor add karne ki permission nahi hai.");
 
-  const { input, error } = await parseVendor(raw, actor);
+  // The form picks the id up front so photos can be uploaded into vendors/<id>/ before the first save.
+  const draftId = (raw as { id?: unknown } | null)?.id;
+  const newId = typeof draftId === "string" && draftId ? draftId : undefined;
+  if (newId && (await findVendorExists(newId))) return fail("Ye vendor pehle save ho chuka hai. Page refresh karo.");
+
+  const { input, error } = await parseVendor(raw, actor, newId);
   if (error) return error;
 
   const duplicate = await findDuplicateVendor(input.phone, input.category);
@@ -83,6 +97,9 @@ export async function createVendor(raw: unknown, actor: Actor) {
   const status = canApprove ? (input.status ?? "APPROVED") : "PENDING";
 
   const data: VendorWriteData = {
+    ...(newId ? { id: newId } : {}),
+    photos: input.photos,
+    profilePhoto: input.profilePhoto ?? null,
     name: input.name,
     slug: await uniqueSlug(input),
     category: input.category,
@@ -122,7 +139,7 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
     return fail("Ye vendor aap edit nahi kar sakte. Sirf apna pending ya rejected vendor edit hota hai.");
   }
 
-  const { input, error } = await parseVendor(raw, actor);
+  const { input, error } = await parseVendor(raw, actor, id);
   if (error) return error;
 
   const duplicate = await findDuplicateVendor(input.phone, input.category, id);
@@ -133,7 +150,9 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
   const status = canApprove ? (input.status ?? existing.status) : "PENDING";
   const becomesApproved = status === "APPROVED" && existing.status !== "APPROVED";
 
-  const data: Partial<VendorWriteData> = {
+  const data: Partial<Omit<VendorWriteData, "id">> = {
+    photos: input.photos,
+    profilePhoto: input.profilePhoto ?? null,
     name: input.name,
     category: input.category,
     phone: input.phone,
@@ -153,6 +172,14 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
   };
 
   const vendor = await updateVendorRecord(id, data, input.prices);
+
+  // Best effort: delete images that were removed in the form so Cloudinary does not fill up.
+  const keep = new Set([...input.photos, ...(input.profilePhoto ? [input.profilePhoto] : [])]);
+  const removed = [...existing.photos, ...(existing.profilePhoto ? [existing.profilePhoto] : [])].filter((p) => !keep.has(p));
+  for (const publicId of new Set(removed)) {
+    cloudinary.uploader.destroy(publicId).catch(() => undefined);
+  }
+
   return ok("Vendor save ho gaya.", { ...vendor, previous: { slug: existing.slug, category: existing.category, area: existing.area, status: existing.status } });
 }
 

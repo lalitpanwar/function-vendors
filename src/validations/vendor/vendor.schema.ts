@@ -35,7 +35,16 @@ export const priceItemSchema = z
     path: ["max"],
   });
 
+export const MAX_VENDOR_PHOTOS = 8;
+
+// A Cloudinary public_id: letters, digits, _ - and / only.
+const publicId = z.string().trim().min(5).max(200).regex(/^[A-Za-z0-9_\-/]+$/, "Galat photo.");
+
 export const vendorInputSchema = z.object({
+  // Draft id chosen by the form so photos can be uploaded into vendors/<id>/ before saving. Create only.
+  id: z.string().regex(/^[a-z0-9]{20,40}$/, "Galat id.").optional(),
+  photos: z.array(publicId).max(MAX_VENDOR_PHOTOS, `Max ${MAX_VENDOR_PHOTOS} photos.`).default([]),
+  profilePhoto: publicId.nullable().optional(),
   name: z.string().trim().min(2, "Naam daalo.").max(100),
   category: z.enum(CATEGORIES, { message: "Category chuno." }),
   phone,

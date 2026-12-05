@@ -37,6 +37,7 @@ export function localBusinessSchema(vendor: {
   address?: string | null;
   areaName: string;
   priceRange?: string | null;
+  images?: string[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -46,6 +47,7 @@ export function localBusinessSchema(vendor: {
     telephone: `+91${vendor.phone}`,
     ...(vendor.description && { description: vendor.description }),
     ...(vendor.priceRange && { priceRange: vendor.priceRange }),
+    ...(vendor.images?.length ? { image: vendor.images } : {}),
     address: {
       "@type": "PostalAddress",
       ...(vendor.address && { streetAddress: vendor.address }),

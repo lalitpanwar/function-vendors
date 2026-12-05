@@ -1,0 +1,167 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Camera, ImagePlus, Loader2, Star, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { signVendorPhotoUploadAction } from "@/actions/vendor/photo.actions";
+import { Button } from "@/components/ui/button";
+import { compressImage } from "@/lib/compress-image";
+import { IMAGE_ALLOWED_TYPES, IMAGE_MAX_ORIGINAL_BYTES } from "@/data/image-limits";
+import { cn } from "@/lib/utils";
+
+const MAX_PHOTOS = 8;
+
+type Props = {
+  /** Folder owner: the saved vendor id, or the draft id of a new vendor. */
+  vendorId: string;
+  photos: string[];
+  profilePhoto: string | null;
+  /** public_id -> URL to show (server built for saved ones, Cloudinary reply for new ones). */
+  previews: Record<string, string>;
+  enabled: boolean;
+  error?: string;
+  onChange: (next: { photos: string[]; profilePhoto: string | null }) => void;
+  onPreview: (publicId: string, url: string) => void;
+};
+
+/** Compress in the browser, then upload straight to Cloudinary with a server-made signature. */
+async function uploadOne(file: File, vendorId: string): Promise<{ publicId: string; url: string } | { error: string }> {
+  if (!IMAGE_ALLOWED_TYPES.includes(file.type)) return { error: "Sirf JPG, PNG ya WebP photo chalegi." };
+  if (file.size > IMAGE_MAX_ORIGINAL_BYTES) return { error: "Photo 5 MB se badi hai." };
+
+  const compressed = await compressImage(file, { maxSide: 1600 });
+  if (!compressed) return { error: "Ye photo padh nahi paye." };
+
+  const signed = await signVendorPhotoUploadAction(vendorId);
+  if (!signed.success) return { error: signed.message };
+  const { cloudName, apiKey, folder, timestamp, signature } = signed.data;
+
+  const body = new FormData();
+  body.append("file", compressed);
+  body.append("api_key", apiKey);
+  body.append("timestamp", String(timestamp));
+  body.append("folder", folder);
+  body.append("signature", signature);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body });
+  if (!res.ok) return { error: "Upload nahi hua. Dobara try karo." };
+  const json = (await res.json()) as { public_id: string; secure_url: string };
+  return { publicId: json.public_id, url: json.secure_url };
+}
+
+export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled, error, onChange, onPreview }: Props) {
+  const [busy, setBusy] = useState<"profile" | "gallery" | null>(null);
+  const profileInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+
+  async function addProfile(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setBusy("profile");
+    const result = await uploadOne(file, vendorId);
+    setBusy(null);
+    if ("error" in result) return void toast.error(result.error);
+    onPreview(result.publicId, result.url);
+    onChange({ photos, profilePhoto: result.publicId });
+  }
+
+  async function addGallery(files: FileList | null) {
+    const list = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length);
+    if (!list.length) return;
+    setBusy("gallery");
+    const added: string[] = [];
+    for (const file of list) {
+      const result = await uploadOne(file, vendorId);
+      if ("error" in result) {
+        toast.error(`${file.name}: ${result.error}`);
+        continue;
+      }
+      onPreview(result.publicId, result.url);
+      added.push(result.publicId);
+    }
+    setBusy(null);
+    if (added.length) onChange({ photos: [...photos, ...added], profilePhoto });
+  }
+
+  const removePhoto = (id: string) => onChange({ photos: photos.filter((p) => p !== id), profilePhoto });
+  const makeFirst = (id: string) => onChange({ photos: [id, ...photos.filter((p) => p !== id)], profilePhoto });
+
+  if (!enabled) {
+    return (
+      <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+        Photo upload abhi band hai. <code>.env</code> me CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY aur CLOUDINARY_API_SECRET daalo, phir server restart karo.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Profile photo</p>
+        <div className="flex items-center gap-4">
+          <div className="flex size-24 items-center justify-center overflow-hidden rounded-full border bg-muted">
+            {profilePhoto && previews[profilePhoto] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previews[profilePhoto]} alt="Profile" className="size-full object-cover" />
+            ) : (
+              <Camera className="size-7 text-muted-foreground" />
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => profileInput.current?.click()}>
+              {busy === "profile" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+              {profilePhoto ? "Badlo" : "Photo chuno"}
+            </Button>
+            {profilePhoto && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ photos, profilePhoto: null })}>
+                Hatao
+              </Button>
+            )}
+          </div>
+          <input ref={profileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addProfile(e.target.files); e.target.value = ""; }} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium">
+            Gallery <span className="text-muted-foreground">({photos.length}/{MAX_PHOTOS})</span>
+          </p>
+          <Button type="button" variant="outline" size="sm" disabled={busy !== null || photos.length >= MAX_PHOTOS} onClick={() => galleryInput.current?.click()}>
+            {busy === "gallery" ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+            Photos jodo
+          </Button>
+          <input ref={galleryInput} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addGallery(e.target.files); e.target.value = ""; }} />
+        </div>
+
+        {photos.length === 0 ? (
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Abhi koi photo nahi. Kaam, hall ya saman ki photo jodo (max {MAX_PHOTOS}, har ek 5 MB tak).</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {photos.map((id, index) => (
+              <li key={id} className={cn("group relative aspect-square overflow-hidden rounded-md border bg-muted", index === 0 && "ring-2 ring-logo")}>
+                {previews[id] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previews[id]} alt="" className="size-full object-cover" />
+                )}
+                {index === 0 && <span className="absolute left-1 top-1 rounded bg-logo px-1.5 py-0.5 text-[10px] font-medium text-white">Cover</span>}
+                <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-black/60 p-1">
+                  {index !== 0 ? (
+                    <button type="button" onClick={() => makeFirst(id)} className="flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px]">
+                      <Star className="size-3" /> Cover
+                    </button>
+                  ) : <span />}
+                  <button type="button" aria-label="Photo hatao" onClick={() => removePhoto(id)} className="rounded bg-white/90 p-0.5">
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
+    </div>
+  );
+}

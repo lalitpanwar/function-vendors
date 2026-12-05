@@ -42,11 +42,15 @@ export async function listVendors() {
 
 type PriceRow = { catalogItemId: string; min: number; max?: number | null; unit: string; note?: string };
 
-export type VendorWriteData = Omit<Prisma.VendorUncheckedCreateInput, "prices" | "id" | "createdAt" | "updatedAt">;
+export type VendorWriteData = Omit<Prisma.VendorUncheckedCreateInput, "prices" | "createdAt" | "updatedAt">;
 
 const priceCreate = (prices: PriceRow[]) => ({
   create: prices.map((p) => ({ catalogItemId: p.catalogItemId, min: p.min, max: p.max ?? null, unit: p.unit, note: p.note })),
 });
+
+export async function findVendorExists(id: string) {
+  return (await prisma.vendor.count({ where: { id } })) > 0;
+}
 
 export async function createVendorRecord(data: VendorWriteData, prices: PriceRow[]) {
   return prisma.vendor.create({
@@ -55,7 +59,7 @@ export async function createVendorRecord(data: VendorWriteData, prices: PriceRow
   });
 }
 
-export async function updateVendorRecord(id: string, data: Partial<VendorWriteData>, prices: PriceRow[]) {
+export async function updateVendorRecord(id: string, data: Partial<Omit<VendorWriteData, "id">>, prices: PriceRow[]) {
   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     await tx.priceItem.deleteMany({ where: { vendorId: id } });
     return tx.vendor.update({

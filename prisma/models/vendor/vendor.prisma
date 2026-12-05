@@ -11,6 +11,7 @@ model Vendor {
   functions       FunctionType[]
   description     String?
   photos          String[] // Cloudinary public_id only, never full URLs
+  profilePhoto    String? // Cloudinary public_id: logo / owner photo shown on cards
   verified        Boolean        @default(false)
   status          VendorStatus   @default(PENDING)
   rejectionReason String?

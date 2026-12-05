@@ -3,6 +3,7 @@ import { BadgeCheck, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
 import { rupees, vendorPath, whatsappLink } from "@/lib/public-urls";
+import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import type { VendorCardData } from "@/repositories/vendor/public.repository";
 
 /** Up to 3 rate lines: "Bridal makeup ₹8,000 se · per function". */
@@ -16,10 +17,22 @@ function rateLines(prices: VendorCardData["prices"]) {
 export function VendorCard({ vendor }: { vendor: VendorCardData }) {
   const lines = rateLines(vendor.prices);
   const extra = vendor.prices.length - lines.length;
+  const cover = cloudinaryUrl(vendor.photos[0], "card");
+  const avatar = cloudinaryUrl(vendor.profilePhoto, "avatar");
 
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs">
+    <article className="flex flex-col gap-3 overflow-hidden rounded-2xl border bg-card p-4 shadow-xs">
+      {cover && (
+        <Link href={vendorPath(vendor.slug)} className="-mx-4 -mt-4 block aspect-[8/5] overflow-hidden bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt={vendor.name} loading="lazy" className="size-full object-cover" />
+        </Link>
+      )}
       <div className="flex items-start justify-between gap-2">
+        {avatar && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatar} alt="" loading="lazy" className="size-12 shrink-0 rounded-full border object-cover" />
+        )}
         <div className="min-w-0">
           <h3 className="font-heading text-lg leading-tight font-semibold wrap-break-word">
             <Link href={vendorPath(vendor.slug)} className="hover:underline">

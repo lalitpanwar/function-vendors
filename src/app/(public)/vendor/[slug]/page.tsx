@@ -5,6 +5,7 @@ import { BadgeCheck, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { categoryPath, listingPath, rupees, vendorPath, whatsappLink } from "@/lib/public-urls";
+import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import { breadcrumbSchema, localBusinessSchema } from "@/lib/schema";
 import { SITE_NAME } from "@/lib/seo";
 import { AREA_META, CATEGORY_META, FUNCTION_META, PRICE_KIND_META } from "@/lib/taxonomy";
@@ -62,6 +63,13 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
 
   const lowest = vendor.prices.length ? Math.min(...vendor.prices.map((p) => p.min)) : null;
   const whatsapp = vendor.whatsapp ?? vendor.phone;
+  const avatar = cloudinaryUrl(vendor.profilePhoto, "avatar");
+  const gallery = vendor.photos.flatMap((id) => {
+    const thumb = cloudinaryUrl(id, "thumb");
+    const large = cloudinaryUrl(id, "large");
+    return thumb && large ? [{ id, thumb, large }] : [];
+  });
+  const schemaImages = [avatar && cloudinaryUrl(vendor.profilePhoto, "large"), ...gallery.map((g) => g.large)].filter((u): u is string => Boolean(u));
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 pb-28 sm:pb-8">
@@ -82,6 +90,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
           address: vendor.address,
           areaName: AREA_META[vendor.area].label,
           priceRange: lowest != null ? `from ${rupees(lowest)}` : null,
+          images: schemaImages,
         })}
       />
 
@@ -91,6 +100,10 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
       </nav>
 
       <header className="space-y-2">
+        {avatar && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatar} alt={vendor.name} className="size-24 rounded-full border object-cover" />
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{vendor.name}</h1>
           {vendor.verified && (
@@ -121,6 +134,22 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
           WhatsApp
         </a>
       </div>
+
+      {gallery.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-heading text-lg font-semibold">फोटो</h2>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {gallery.map((image, index) => (
+              <li key={image.id} className="aspect-square overflow-hidden rounded-xl border bg-muted">
+                <a href={image.large} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image.thumb} alt={`${vendor.name} फोटो ${index + 1}`} loading={index < 4 ? "eager" : "lazy"} className="size-full object-cover" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {sections.map((section) => (
         <section key={section.kind} className="space-y-2">

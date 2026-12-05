@@ -37,6 +37,9 @@ export type VendorFormState = {
   rejectionReason: string;
   verified: boolean;
   plan: "FREE" | "FEATURED";
+  /** Cloudinary public_ids. */
+  photos: string[];
+  profilePhoto: string | null;
 };
 
 export const emptyVendorForm: VendorFormState = {
@@ -57,6 +60,8 @@ export const emptyVendorForm: VendorFormState = {
   rejectionReason: "",
   verified: false,
   plan: "FREE",
+  photos: [],
+  profilePhoto: null,
 };
 
 export type FormErrors = Record<string, string>;
