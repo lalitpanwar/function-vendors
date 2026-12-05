@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Check, ExternalLink, Loader2, MoreHorizontal, Pencil, Phone, Plus, X } from "lucide-react";
+import { BadgeCheck, Check, ExternalLink, ImageOff, LayoutGrid, List, Loader2, MapPin, MoreHorizontal, Pencil, Phone, Plus, X } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 
@@ -37,6 +37,7 @@ export type VendorRow = {
   updated: string;
   canEdit: boolean;
   avatar: string | null;
+  cover: string | null;
   photoCount: number;
 };
 
@@ -207,8 +208,7 @@ function buildColumns(perms: Perms): ColumnDef<VendorRow>[] {
       accessorKey: "status",
       header: header("Status"),
       cell: ({ row }) => {
-        const style = STATUS_STYLE[row.original.status];
-        return <Badge variant="outline" className={cn("border-transparent", style.className)}>{style.label}</Badge>;
+        return <StatusBadge status={row.original.status} />;
       },
       filterFn: "arrIncludesSome",
     },
@@ -223,10 +223,113 @@ function buildColumns(perms: Perms): ColumnDef<VendorRow>[] {
   ];
 }
 
+function StatusBadge({ status }: { status: VendorRow["status"] }) {
+  const style = STATUS_STYLE[status];
+  return (
+    <Badge variant="outline" className={cn("border-transparent", style.className)}>
+      {style.label}
+    </Badge>
+  );
+}
+
+/** Card view: one card per vendor, with the photo up front. */
+function VendorCardGrid({ rows, perms }: { rows: VendorRow[]; perms: Perms }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {rows.map((v) => (
+        <article key={v.id} className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+          <div className="relative aspect-[16/9] bg-muted">
+            {v.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.cover} alt={v.name} loading="lazy" className="size-full object-cover" />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground">
+                <ImageOff className="size-6" />
+                <span className="text-xs">No photo yet</span>
+              </div>
+            )}
+            <div className="absolute top-2 left-2">
+              <StatusBadge status={v.status} />
+            </div>
+            {v.plan === "FEATURED" && <Badge className="absolute top-2 right-2">Featured</Badge>}
+          </div>
+
+          <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex items-start gap-3">
+              <Avatar className="size-11 -mt-9 border-2 border-card bg-card shadow-sm">
+                {v.avatar && <AvatarImage src={v.avatar} alt="" />}
+                <AvatarFallback className="text-xs font-semibold">{initials(v.name)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-semibold leading-tight">{v.name}</h3>
+                <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                  {v.category} <span>·</span> <MapPin className="size-3" /> {v.area}
+                </p>
+              </div>
+            </div>
+
+            <dl className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-2.5 text-center text-xs">
+              <div>
+                <dt className="text-muted-foreground">Rates</dt>
+                <dd className="font-semibold tabular-nums">{v.rates}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Photos</dt>
+                <dd className="font-semibold tabular-nums">{v.photoCount}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Verified</dt>
+                <dd className="flex justify-center pt-0.5">
+                  <VerifiedCell row={v} canVerify={perms.canVerify} />
+                </dd>
+              </div>
+            </dl>
+
+            <a href={`tel:+91${v.phone}`} className="inline-flex items-center gap-1.5 text-sm hover:underline">
+              <Phone className="size-3.5 text-muted-foreground" /> {v.phone}
+            </a>
+
+            <div className="mt-auto border-t pt-3">
+              <RowActions row={v} perms={perms} />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function ViewToggle({ view, onChange }: { view: "table" | "cards"; onChange: (view: "table" | "cards") => void }) {
+  const items = [
+    { value: "table", label: "Table", icon: List },
+    { value: "cards", label: "Cards", icon: LayoutGrid },
+  ] as const;
+  return (
+    <div role="group" aria-label="View" className="inline-flex h-8 items-center rounded-lg border p-0.5">
+      {items.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={view === value}
+          onClick={() => onChange(value)}
+          className={cn(
+            "inline-flex h-full items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+            view === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Icon className="size-3.5" />
+          <span className="hidden sm:inline">{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const options = <T extends string>(values: T[], label: (value: T) => string) => values.map((value) => ({ value: label(value), label: label(value) }));
 
 export function VendorsTable({ data, canApprove, canVerify }: { data: VendorRow[] } & Perms) {
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>(canApprove && data.some((r) => r.status === "PENDING") ? "PENDING" : "ALL");
+  const [view, setView] = useState<"table" | "cards">("table");
   const columns = buildColumns({ canApprove, canVerify });
   const counts = { ALL: data.length, PENDING: 0, APPROVED: 0, REJECTED: 0 };
   for (const row of data) counts[row.status]++;
@@ -250,15 +353,21 @@ export function VendorsTable({ data, canApprove, canVerify }: { data: VendorRow[
       <DataTable
         columns={columns}
         data={rows}
+        view={view === "cards" ? "grid" : "table"}
+        renderGrid={(items: VendorRow[]) => <VendorCardGrid rows={items} perms={{ canApprove, canVerify }} />}
+        enableViewOptions={view === "table"}
         searchKey="name"
         searchPlaceholder="Search by name..."
         initialColumnVisibility={{ category: false, area: false, updated: false }}
         actions={
+          <>
+            <ViewToggle view={view} onChange={setView} />
           <Button asChild size="sm">
             <Link href={ROUTES.manage.vendorNew}>
               <Plus className="size-4" /> New vendor
             </Link>
           </Button>
+          </>
         }
         filters={(table: { getColumn: (id: string) => unknown }) => (
           <>

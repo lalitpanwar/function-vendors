@@ -31,6 +31,7 @@ export default async function VendorsPage() {
     verified: vendor.verified,
     plan: vendor.plan,
     rates: vendor._count.prices,
+    cover: cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "card"),
     avatar: cloudinaryUrl(vendor.profilePhoto ?? vendor.photos[0], "avatar"),
     photoCount: vendor.photos.length + (vendor.profilePhoto ? 1 : 0),
     updated: vendor.updatedAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
