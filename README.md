@@ -1,4 +1,4 @@
-# Function Vendors
+# fved
 
 Hindi-first local directory of vendors for household functions (shaadi, sagai, mundan, jagran, bhandara, tehrvi, birthday, griha pravesh) in Ghaziabad. Read `docs/PROJECT_BRIEF.md` first: it is the source of truth for scope, stack, data model and order of work.
 
@@ -8,7 +8,7 @@ Next.js 16 (App Router) + React 19, Auth.js v5, Prisma 7 + PostgreSQL (Neon), Ta
 
 ## Status
 
-Started from a copy of the hathodi karigar portal. Done so far: karigar/leads/reviews/blog code removed (staff forgot-password and email verify kept, via SMTP), Prisma schema replaced (Vendor, PriceItem + auth/roles/OTP), staff login and admin shell (users, roles) kept, site renamed. Next: `lib/vendor-fields.ts`, then admin vendor screens. See section 8 of the brief.
+Started from a copy of an older karigar portal. Done so far: karigar/leads/reviews/blog code removed (staff forgot-password and email verify kept, via SMTP), Prisma schema replaced (Vendor, PriceItem + auth/roles/OTP), staff login and admin shell (users, roles) kept, site renamed. Next: `lib/vendor-fields.ts`, then admin vendor screens. See section 8 of the brief.
 
 ## Setup
 

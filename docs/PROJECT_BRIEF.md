@@ -13,10 +13,9 @@ A Hindi-first local directory of vendors for household functions (shaadi, sagai,
 
 ## 2. Starting point
 
-- This repo is a copy of **hathodi** (karigar listing portal), stripped of its git history.
-- Reuse from hathodi: auth/login, role-based access, admin layout (sidebar, tables), Server Actions pattern.
-- Remove from hathodi: name, logo, purple theme, metadata, sitemap entries, domain, any `Karigar` naming. Run `grep -ri "hathodi" src/` and clean every hit.
-- The admin UI and vendor fields will change a lot. Do not keep hathodi's karigar form.
+- This repo started as a copy of an older karigar listing portal. Its branding and karigar domain code are already removed (see git history). Reused: auth/login, role-based access, admin layout (sidebar, tables), Server Actions pattern.
+- Brand name is **fved** (one constant: `SITE_NAME` in `src/lib/seo.js`).
+- The admin UI and vendor fields will change a lot. There is no karigar form any more.
 
 ## 3. Stack (fixed, do not change without asking)
 
@@ -227,7 +226,7 @@ Build a helper `buildDetailsSchema(category)` that turns this config into a Zod 
 
 ## 8. Order of work
 
-1. Clean hathodi branding, set up new `.env` (new Neon DB, Cloudinary keys, new auth secret). Never reuse hathodi's database URL.
+1. Branding cleanup (done), set up new `.env` (new Neon DB, Cloudinary keys, new auth secret). Use a new database, never one from an older project.
 2. Replace the Prisma schema with section 4. Run `prisma migrate reset` on the new database.
 3. `lib/vendor-fields.ts` + `buildDetailsSchema`.
 4. Admin: vendors list, then vendor form, then photo upload, then CSV import.

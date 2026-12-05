@@ -79,11 +79,11 @@ export async function sendStaffVerificationEmail(userId) {
   const url = `${SITE_URL}${ROUTES.auth.verifyEmail}?token=${token}`;
   const { devPreview } = await sendMail({
     to: user.email,
-    subject: "Verify your Function Vendors staff email",
-    text: `Hi ${user.name || ""},\n\nPlease confirm this is your email address for your Function Vendors staff account:\n${url}\n\nThe link works for 24 hours.`,
+    subject: "Verify your fved staff email",
+    text: `Hi ${user.name || ""},\n\nPlease confirm this is your email address for your fved staff account:\n${url}\n\nThe link works for 24 hours.`,
     html: actionEmailHtml({
       heading: "Verify your email",
-      intro: `Hi ${user.name || "there"}, please confirm this is your email address for your Function Vendors staff account.`,
+      intro: `Hi ${user.name || "there"}, please confirm this is your email address for your fved staff account.`,
       buttonLabel: "Verify email",
       url,
       footer: "This link works for 24 hours. If you didn't expect this email, you can ignore it.",
@@ -119,11 +119,11 @@ export async function requestStaffPasswordReset(email) {
   const url = `${SITE_URL}${ROUTES.auth.resetPassword}?token=${token}`;
   const { devPreview } = await sendMail({
     to: user.email,
-    subject: "Reset your Function Vendors password",
-    text: `Hi ${user.name || ""},\n\nSomeone (hopefully you) asked to reset the password for your Function Vendors staff account.\nSet a new password here:\n${url}\n\nThe link works for 30 minutes. If you didn't ask for this, ignore this email — your password stays the same.`,
+    subject: "Reset your fved password",
+    text: `Hi ${user.name || ""},\n\nSomeone (hopefully you) asked to reset the password for your fved staff account.\nSet a new password here:\n${url}\n\nThe link works for 30 minutes. If you didn't ask for this, ignore this email — your password stays the same.`,
     html: actionEmailHtml({
       heading: "Reset your password",
-      intro: `Hi ${user.name || "there"}, someone (hopefully you) asked to reset the password for your Function Vendors staff account.`,
+      intro: `Hi ${user.name || "there"}, someone (hopefully you) asked to reset the password for your fved staff account.`,
       buttonLabel: "Set a new password",
       url,
       footer: "This link works for 30 minutes. If you didn't ask for this, ignore this email — your password stays the same.",

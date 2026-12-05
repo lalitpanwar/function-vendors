@@ -57,9 +57,9 @@ try {
   const info = await transport.sendMail({
     from: MAIL_FROM,
     to,
-    subject: "Function Vendors email test",
-    text: "If you can read this, Function Vendors can send email.\n\nChecked from: npm run mail:test",
-    html: "<p>If you can read this, <b>Function Vendors can send email</b>.</p><p style='color:#6b7280;font-size:12px'>Checked from: npm run mail:test</p>",
+    subject: "fved email test",
+    text: "If you can read this, fved can send email.\n\nChecked from: npm run mail:test",
+    html: "<p>If you can read this, <b>fved can send email</b>.</p><p style='color:#6b7280;font-size:12px'>Checked from: npm run mail:test</p>",
   });
   console.log(`✔ 2/2  Accepted for delivery (id ${info.messageId})`);
   console.log("\nNow check the inbox, and the spam folder, of " + to + ".");

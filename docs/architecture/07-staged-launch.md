@@ -46,7 +46,7 @@ Never point production at the development database and never copy demo professio
    npx prisma db seed
    ```
    Set `$env:DATABASE_URL` in the **same** window you run Prisma in. If it is missing there, Prisma silently falls back to the development string in `.env`.
-3. **Check in Neon** (project `hathodi-prod` → Tables / SQL Editor) that the tables exist.
+3. **Check in Neon** (project `fved-prod` → Tables / SQL Editor) that the tables exist.
 4. **Vercel → Settings → Environment Variables** (Production):
    `DATABASE_URL` (production), `AUTH_SECRET` (a new long random value, not the development one), `NEXT_PUBLIC_SITE_URL` (the `.vercel.app` address for now), `SITE_INDEXING=false`, `CLOUDINARY_*`, the three Sanity variables. Leave `NEXT_PUBLIC_PROFESSIONAL_SIGNUP` unset (self sign-up stays closed). Add `SMTP_*` / `MAIL_FROM` when email is ready ([06-email-brevo.md](./06-email-brevo.md)).
 5. **Deploy.** Then check it is hidden:

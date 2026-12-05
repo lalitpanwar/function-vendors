@@ -3,7 +3,7 @@ import { KeyRound } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import ForgotPasswordForm from "@/components/auth/forgot-password.form";
 
-export const metadata = { title: "Forgot password | Function Vendors" };
+export const metadata = { title: "Forgot password | fved" };
 
 export default function ForgotPasswordPage() {
   return (

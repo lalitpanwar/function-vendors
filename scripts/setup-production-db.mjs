@@ -84,8 +84,8 @@ function run(label, args, env) {
 }
 
 // ---------------------------------------------------------------- flow
-console.log("\nFunction Vendors: production database setup\n----------------------------------");
-console.log("Use a NEW, EMPTY Neon database (project 'function-vendors-prod'), never the development one.\n");
+console.log("\nfved: production database setup\n----------------------------------");
+console.log("Use a NEW, EMPTY Neon database (project 'fved-prod'), never the development one.\n");
 
 const connectionString = await ask("Production connection string (typing is hidden): ", { hidden: true });
 const host = hostOf(connectionString);

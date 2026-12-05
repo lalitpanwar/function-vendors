@@ -1,6 +1,6 @@
 # Email (Brevo SMTP)
 
-Hathodi sends two kinds of **transactional** email, both to staff: **verify your email** and **reset your password** (forgot password). Volume is tiny. They go out over plain **SMTP**, so any provider works; we use **Brevo**.
+fved sends two kinds of **transactional** email, both to staff: **verify your email** and **reset your password** (forgot password). Volume is tiny. They go out over plain **SMTP**, so any provider works; we use **Brevo**.
 
 Code: `src/lib/mailer.js` (sending + the HTML template), `src/services/auth/staff-account-email.service.js` (what is sent and when). Test tool: `npm run mail:test`.
 
@@ -32,7 +32,7 @@ Until the domain is ready you can verify a single sender address for testing, bu
 Brevo → **SMTP & API** → **SMTP** tab.
 
 - **Login**: shown on that page. It is *not* your account password.
-- **SMTP key**: press *Generate a new SMTP key*, name it (e.g. `hathodi-production`), and copy it at once: it is shown only once.
+- **SMTP key**: press *Generate a new SMTP key*, name it (e.g. `fved-production`), and copy it at once: it is shown only once.
 
 ### 4. Put the values in `.env`
 ```
@@ -40,7 +40,7 @@ SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=<the Login from the SMTP tab>
 SMTP_PASS=<the SMTP key>
-MAIL_FROM="Hathodi <no-reply@your-domain>"
+MAIL_FROM="fved <no-reply@your-domain>"
 ```
 `MAIL_FROM` must use the verified sender/domain. Port 587 uses STARTTLS; 465 (SSL) also works if 587 is blocked on a network.
 

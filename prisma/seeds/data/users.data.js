@@ -6,8 +6,8 @@
 // public file ever protects a live account. See docs/architecture/07-staged-launch.md.
 
 // Overridable so a production admin can use a real address: SEED_ADMIN_EMAIL
-export const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@functionvendors.local";
-export const DEMO_EXECUTIVE_EMAIL = "executive1@functionvendors.local";
+export const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@fved.local";
+export const DEMO_EXECUTIVE_EMAIL = "executive1@fved.local";
 
 export const usersData = [
   {

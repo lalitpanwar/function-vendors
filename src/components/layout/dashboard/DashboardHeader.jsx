@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatRoleLabels, getInitials } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/seo";
 import { AREA_HOME, AREA_LABEL, AREA_PROFILE } from "./areas";
 import { CommandMenu } from "./CommandMenu";
 import { getAreaNavigation } from "./navigation";
@@ -52,7 +53,7 @@ export function DashboardHeader({ area, user, permissions = [] }) {
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link href={AREA_HOME[area] ?? "/"}>
-                  Function Vendors
+                  {SITE_NAME}
                   <span className="ml-2 text-sm font-normal text-muted-foreground">
                     {AREA_LABEL[area]}
                   </span>

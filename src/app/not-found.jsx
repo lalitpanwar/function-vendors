@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 
 export const metadata = {
-  title: "Page not found | Function Vendors",
+  title: "Page not found | fved",
 };
 
 /** App-wide 404 for URLs outside any section with its own not-found (dashboard, auth). */

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import { verifyStaffEmail } from "@/services/auth/staff-account-email.service";
 
-export const metadata = { title: "Verify email | Function Vendors" };
+export const metadata = { title: "Verify email | fved" };
 
 // Opened from the emailed link: verifies straight away (the link is one-time
 // and only marks the address as confirmed, so doing it on open is safe).
@@ -20,7 +20,7 @@ export default async function VerifyEmailPage({ searchParams }) {
       title={result.success ? "Email verified" : "Couldn't verify email"}
       description={
         result.success
-          ? `${result.data.email} is confirmed for your Function Vendors staff account.`
+          ? `${result.data.email} is confirmed for your fved staff account.`
           : result.message
       }
     >

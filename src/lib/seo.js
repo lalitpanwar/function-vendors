@@ -10,8 +10,7 @@
  * -------------------------------------
  */
 
-export const SITE_NAME = "Function Vendors";
-export const SITE_NAME_HI = "फंक्शन वेंडर्स";
+export const SITE_NAME = "fved";
 
 export const SITE_TAGLINE = "Ghaziabad ke function vendors ek jagah";
 
@@ -50,7 +49,7 @@ export const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERI
  * replaces the root one entirely, hence siteName/locale/type are repeated.
  *
  * @example
- *   export const metadata = withSocial({ title: "About | Function Vendors", description: "…", alternates: { canonical: "/about" } });
+ *   export const metadata = withSocial({ title: "About | fved", description: "…", alternates: { canonical: "/about" } });
  */
 // The site-wide share image (app/opengraph-image.jsx). A page's own
 // `openGraph` object replaces the inherited one — image included — so it's
@@ -107,7 +106,7 @@ export function clampText(text, max = DESCRIPTION_MAX) {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max * 0.6))}…`;
 }
 
-/** "<title> | Function Vendors" — the suffix is dropped when it would push the title past ~62 characters. */
+/** "<title> | fved" — the suffix is dropped when it would push the title past ~62 characters. */
 export function buildTitle(title) {
   if (title.includes(SITE_NAME)) return clampText(title, TITLE_MAX);
   const full = `${title} | ${SITE_NAME}`;

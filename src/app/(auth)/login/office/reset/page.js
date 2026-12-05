@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 import { checkPasswordResetLink } from "@/services/auth/staff-account-email.service";
 
-export const metadata = { title: "Set a new password | Function Vendors" };
+export const metadata = { title: "Set a new password | fved" };
 
 export default async function ResetPasswordPage({ searchParams }) {
   const { token } = await searchParams;

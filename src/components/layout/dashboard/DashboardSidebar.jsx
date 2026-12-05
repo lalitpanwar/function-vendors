@@ -16,6 +16,7 @@ import {
 import { useT } from "@/components/i18n/LanguageProvider";
 import SidebarNavItem from "./SidebarNavItem";
 import { SidebarUserMenu } from "./SidebarUserMenu";
+import { SITE_NAME } from "@/lib/seo";
 import { AREA_HOME, AREA_LABEL } from "./areas";
 import { getAreaNavigation } from "./navigation";
 
@@ -34,7 +35,7 @@ export default function DashboardSidebar({ area, user, permissions = [] }) {
                   <Hammer className="size-4 -rotate-12" strokeWidth={2.4} />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold">Function Vendors</span>
+                  <span className="truncate font-semibold">{SITE_NAME}</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {AREA_LABEL[area] ?? ""}
                   </span>

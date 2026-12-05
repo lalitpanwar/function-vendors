@@ -8,7 +8,7 @@
  *
  * Config (.env):
  *   SMTP_HOST, SMTP_PORT (465 = SSL, 587 = STARTTLS), SMTP_USER, SMTP_PASS,
- *   MAIL_FROM  e.g. "Function Vendors <no-reply@yourdomain.com>"
+ *   MAIL_FROM  e.g. "fved <no-reply@yourdomain.com>"
  *
  * Without SMTP settings, in development the email is printed to the server
  * console and the link is handed back to the caller so the UI can show it
@@ -74,7 +74,7 @@ export function actionEmailHtml({ heading, intro, buttonLabel, url, footer }) {
   return `<!doctype html><html><body style="margin:0;background:${BRAND_SOFT_COLOR};font-family:Arial,Helvetica,sans-serif;color:#111827">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;padding:32px">
-<tr><td style="font-size:20px;font-weight:bold;color:${BRAND_COLOR};padding-bottom:16px">Function Vendors</td></tr>
+<tr><td style="font-size:20px;font-weight:bold;color:${BRAND_COLOR};padding-bottom:16px">fved</td></tr>
 <tr><td style="font-size:18px;font-weight:bold;padding-bottom:8px">${heading}</td></tr>
 <tr><td style="font-size:15px;line-height:1.5;color:#374151;padding-bottom:24px">${intro}</td></tr>
 <tr><td style="padding-bottom:24px"><a href="${url}" style="display:inline-block;background:${BRAND_COLOR};color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">${buttonLabel}</a></td></tr>
