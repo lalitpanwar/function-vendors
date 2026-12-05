@@ -31,11 +31,11 @@ export const DEFAULT_KEYWORDS = [
 
 // Same values as the --brand* variables in app/globals.css (OG images and emails cannot read CSS variables).
 // Logo tile: the one accent colour, same as --logo in globals.css.
-export const LOGO_COLOR = "#c2410c";
-export const BRAND_COLOR = "#111827";
-export const BRAND_COLOR_DEEP = "#000000";
-export const BRAND_SOFT_COLOR = "#f5f5f6";
-export const BRAND_LINE_COLOR = "#e5e7eb";
+export const LOGO_COLOR = "#1565c0";
+export const BRAND_COLOR = "#1565c0";
+export const BRAND_COLOR_DEEP = "#0d47a1";
+export const BRAND_SOFT_COLOR = "#e3f2fd";
+export const BRAND_LINE_COLOR = "#bbdefb";
 
 // Google Tag Manager container (GTM-XXXXXXX). Unset = no GTM is loaded.
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "";
