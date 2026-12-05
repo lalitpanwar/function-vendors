@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Check, Loader2, Pencil, Phone, Plus, X } from "lucide-react";
+import { BadgeCheck, Check, ExternalLink, Loader2, MoreHorizontal, Pencil, Phone, Plus, X } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 
@@ -11,7 +11,11 @@ import { quickChangeVendorAction } from "@/actions/vendor/vendor.actions";
 import DataTable from "@/components/shared/Table/DataTable";
 import { DataTableColumnHeader } from "@/components/shared/Table/DataTableColumnHeader";
 import { DataTableFacetedFilter } from "@/components/shared/Table/DataTableFacetedFilter";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -21,6 +25,7 @@ import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
 
 export type VendorRow = {
   id: string;
+  slug: string;
   name: string;
   category: string;
   area: string;
@@ -91,12 +96,37 @@ function RowActions({ row, perms }: { row: VendorRow; perms: Perms }) {
         </Button>
       )}
       {row.canEdit && (
-        <Button asChild size="sm" variant="ghost" className="h-8">
+        <Button asChild size="sm" variant="outline" className="h-8">
           <Link href={ROUTES.manage.vendorDetail(row.id)}>
             <Pencil className="size-3.5" /> Edit
           </Link>
         </Button>
       )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="icon" variant="ghost" className="size-8" aria-label="More actions">
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem asChild>
+            <a href={`tel:+91${row.phone}`}><Phone className="size-4" /> Call {row.phone}</a>
+          </DropdownMenuItem>
+          {row.status === "APPROVED" && (
+            <DropdownMenuItem asChild>
+              <a href={`/vendor/${row.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" /> View on site</a>
+            </DropdownMenuItem>
+          )}
+          {perms.canApprove && row.status === "APPROVED" && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setRejecting(true)}>
+                <X className="size-4" /> Reject / take offline
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Dialog open={rejecting} onOpenChange={setRejecting}>
         <DialogContent>
@@ -146,12 +176,10 @@ function buildColumns(perms: Perms): ColumnDef<VendorRow>[] {
         const v = row.original;
         return (
           <div className="flex min-w-0 items-center gap-3">
-            {v.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={v.avatar} alt="" className="size-10 shrink-0 rounded-full border object-cover" />
-            ) : (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">{initials(v.name)}</span>
-            )}
+            <Avatar className="size-10">
+              {v.avatar && <AvatarImage src={v.avatar} alt="" />}
+              <AvatarFallback className="text-xs font-semibold">{initials(v.name)}</AvatarFallback>
+            </Avatar>
             <div className="min-w-0">
               <p className="truncate font-medium">{v.name}</p>
               <p className="truncate text-xs text-muted-foreground">
@@ -180,7 +208,7 @@ function buildColumns(perms: Perms): ColumnDef<VendorRow>[] {
       header: header("Status"),
       cell: ({ row }) => {
         const style = STATUS_STYLE[row.original.status];
-        return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", style.className)}>{style.label}</span>;
+        return <Badge variant="outline" className={cn("border-transparent", style.className)}>{style.label}</Badge>;
       },
       filterFn: "arrIncludesSome",
     },
@@ -206,23 +234,18 @@ export function VendorsTable({ data, canApprove, canVerify }: { data: VendorRow[
 
   return (
     <div className="space-y-4">
-      <div role="tablist" className="flex flex-wrap gap-1.5">
-        {TABS.map((t) => (
-          <button
-            key={t.value}
-            role="tab"
-            aria-selected={tab === t.value}
-            onClick={() => setTab(t.value)}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors",
-              tab === t.value ? "border-logo bg-logo/10 font-medium text-logo" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            {t.label}
-            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", t.value === "PENDING" && counts.PENDING > 0 ? "bg-amber-500 text-white" : "bg-muted")}>{counts[t.value]}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs value={tab} onValueChange={(value: string) => setTab(value as typeof tab)}>
+        <TabsList>
+          {TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value} className="gap-2 px-3">
+              {t.label}
+              <Badge variant={t.value === "PENDING" && counts.PENDING > 0 ? "default" : "secondary"} className="h-4 min-w-4 px-1 text-[10px] tabular-nums">
+                {counts[t.value]}
+              </Badge>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       <DataTable
         columns={columns}

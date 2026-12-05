@@ -26,6 +26,7 @@ export async function listVendors() {
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
+      slug: true,
       name: true,
       category: true,
       area: true,

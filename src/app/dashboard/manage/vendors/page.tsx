@@ -22,6 +22,7 @@ export default async function VendorsPage() {
   const vendors = await listVendors();
   const rows: VendorRow[] = vendors.map((vendor) => ({
     id: vendor.id,
+    slug: vendor.slug,
     name: vendor.name,
     category: CATEGORY_META[vendor.category].label,
     area: AREA_META[vendor.area].label,

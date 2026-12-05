@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@prisma/client";
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, CircleCheck, Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -11,7 +11,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -105,6 +107,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
+  const [catOpen, setCatOpen] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const addAnother = useRef(false);
 
@@ -256,27 +259,44 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               <Label>
                 Category <span className="text-destructive">*</span>
               </Label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4" role="radiogroup" aria-label="Category">
-                {CATEGORIES.map((value) => {
-                  const selected = form.category === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => changeCategory(value)}
-                      className={cn(
-                        "rounded-lg border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                        selected ? "border-logo bg-logo/10" : "hover:bg-muted",
-                      )}
-                    >
-                      <span className={cn("block text-sm font-medium", selected && "text-logo")}>{CATEGORY_META[value].label}</span>
-                      <span className="block text-xs text-muted-foreground">{CATEGORY_META[value].hi}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <Popover open={catOpen} onOpenChange={setCatOpen}>
+                <PopoverTrigger asChild>
+                  <Button type="button" variant="outline" role="combobox" aria-expanded={catOpen} aria-invalid={Boolean(errors.category)} className="h-10 w-full justify-between font-normal">
+                    {form.category ? (
+                      <span>
+                        {CATEGORY_META[form.category].label} <span className="ml-1 text-muted-foreground">{CATEGORY_META[form.category].hi}</span>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">Choose a category...</span>
+                    )}
+                    <ChevronsUpDown className="size-4 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+                  <Command>
+                    <CommandInput placeholder="Search category..." />
+                    <CommandList>
+                      <CommandEmpty>No category found.</CommandEmpty>
+                      <CommandGroup>
+                        {CATEGORIES.map((value) => (
+                          <CommandItem
+                            key={value}
+                            value={`${CATEGORY_META[value].label} ${CATEGORY_META[value].hi}`}
+                            onSelect={() => {
+                              changeCategory(value);
+                              setCatOpen(false);
+                            }}
+                          >
+                            <span className="flex-1">{CATEGORY_META[value].label}</span>
+                            <span className="text-xs text-muted-foreground">{CATEGORY_META[value].hi}</span>
+                            {form.category === value && <Check className="size-4" />}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               <FieldError message={errors.category} />
             </div>
           </Section>
