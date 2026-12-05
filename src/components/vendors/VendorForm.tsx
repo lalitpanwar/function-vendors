@@ -216,7 +216,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
   const LAST = STEP_LABELS.length - 1;
   const stepOfError = (key: string) =>
-    /^(name|category)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
+    /^(name|category|description)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
   const errorSteps = new Set(Object.keys(errors).map(stepOfError));
   const steps = [
     { label: STEP_LABELS[0], done: Boolean(form.name.trim() && form.category), error: errorSteps.has(0) },
@@ -264,7 +264,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
       <div className="mx-auto max-w-4xl space-y-6">
           <div className={step === 0 ? "space-y-6" : "hidden"}>
-          <Section step={1} title="Who is the vendor?" description="Business name and what they do.">
+          <Section step={1} title="Who is the vendor?" description="Business name, what they do, and a short intro customers will read.">
             <div className="space-y-1.5">
               <Label htmlFor="name">
                 Vendor / business name <span className="text-destructive">*</span>
@@ -316,6 +316,12 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                 </PopoverContent>
               </Popover>
               <FieldError message={errors.category} />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="description">About the vendor (optional)</Label>
+              <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 lines: what is special, how many years in business" />
+              <FieldError message={errors.description} />
             </div>
           </Section>
 
@@ -444,11 +450,6 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="description">About the vendor</Label>
-              <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 lines: what is special, how many years in business" />
-              <FieldError message={errors.description} />
-            </div>
             <div className="space-y-1.5">
               <Label htmlFor="source">Where did this data come from</Label>
               <Input id="source" value={form.source} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("source", e.target.value)} placeholder="market visit, reference, venue website..." />
