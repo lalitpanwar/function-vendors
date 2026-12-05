@@ -347,10 +347,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                 maxLength={1000}
                 value={form.description}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)}
-                placeholder={"Write a few lines customers will read, for example:
-- What the vendor does best
-- Years in business, past work
-- Anything special (free delivery, night booking, etc.)"}
+                placeholder="Write a few lines customers will read: what the vendor does best, years in business, anything special (free delivery, late-night booking...)"
                 className="min-h-44 resize-y leading-relaxed"
               />
               <p className="text-right text-xs tabular-nums text-muted-foreground">{form.description.length}/1000</p>
