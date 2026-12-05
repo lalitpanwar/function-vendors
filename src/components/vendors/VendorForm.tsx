@@ -216,7 +216,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
   const LAST = STEP_LABELS.length - 1;
   const stepOfError = (key: string) =>
-    /^(name|category|description)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
+    /^(name|category|description)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea|duplicateId)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
   const errorSteps = new Set(Object.keys(errors).map(stepOfError));
   const steps = [
     { label: STEP_LABELS[0], done: Boolean(form.name.trim() && form.category), error: errorSteps.has(0) },
@@ -238,7 +238,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
   const errorCount = Object.keys(errors).length;
   // First message of every step that has an error, so the person sees what and where.
-  const errorSummary = [...errorSteps].sort().map((stepIndex) => ({ step: stepIndex, message: Object.entries(errors).find(([key]) => stepOfError(key) === stepIndex)?.[1] ?? "" }));
+  const errorSummary = [...errorSteps].sort().map((stepIndex) => ({ step: stepIndex, message: Object.entries(errors).find(([key]) => key !== "duplicateId" && stepOfError(key) === stepIndex)?.[1] ?? "" }));
   const summary = useMemo(
     () => [
       { label: "Name, category", done: Boolean(form.name.trim() && form.category) },
@@ -496,6 +496,11 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             <TriangleAlert />
             <AlertDescription className="space-y-1.5">
               <p className="font-medium">{formError || "Please fix the errors in the form."}</p>
+              {errors.duplicateId && (
+                <a href={`/dashboard/manage/vendors/${errors.duplicateId}`} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium underline underline-offset-2">
+                  Open the existing vendor
+                </a>
+              )}
               {errorSummary.length > 0 && (
                 <ul className="space-y-1 text-sm">
                   {errorSummary.map((item) => (

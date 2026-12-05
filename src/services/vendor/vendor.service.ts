@@ -77,6 +77,18 @@ async function parseVendor(raw: unknown, actor: Actor, vendorId: string | undefi
   return { input: { ...input, details: details.data as Prisma.InputJsonObject } };
 }
 
+type Duplicate = { id: string; name: string };
+
+/** One message and one shape for "this phone + category is taken", with the id so the form can link to it. */
+function duplicateFail(existing?: Duplicate | null) {
+  return fail(
+    existing ? `"${existing.name}" already exists with this number in this category.` : "A vendor with this number already exists in this category.",
+    { phone: "This vendor already exists.", ...(existing ? { duplicateId: existing.id } : {}) },
+  );
+}
+
+const isUniqueViolation = (error: unknown) => (error as { code?: string } | null)?.code === "P2002";
+
 export async function createVendor(raw: unknown, actor: Actor) {
   if (!can(actor, "MANAGE_VENDORS")) return fail("You don't have permission to add vendors.");
 
@@ -90,7 +102,7 @@ export async function createVendor(raw: unknown, actor: Actor) {
 
   const duplicate = await findDuplicateVendor(input.phone, input.category);
   if (duplicate) {
-    return fail(`"${duplicate.name}" already exists with this number in this category.`, { phone: "This vendor already exists." });
+    return duplicateFail(duplicate);
   }
 
   const canApprove = can(actor, "APPROVE_VENDORS");
@@ -122,7 +134,14 @@ export async function createVendor(raw: unknown, actor: Actor) {
     approvedAt: status === "APPROVED" ? new Date() : null,
   };
 
-  const vendor = await createVendorRecord(data, input.prices);
+  let vendor;
+  try {
+    vendor = await createVendorRecord(data, input.prices);
+  } catch (error) {
+    // Two saves at the same moment: the database index catches what the check above missed.
+    if (isUniqueViolation(error)) return duplicateFail(await findDuplicateVendor(input.phone, input.category));
+    throw error;
+  }
   return ok(status === "APPROVED" ? "Vendor added." : "Vendor added. It goes live after an admin approves it.", vendor);
 }
 
@@ -145,7 +164,7 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
 
   const duplicate = await findDuplicateVendor(input.phone, input.category, id);
   if (duplicate) {
-    return fail(`"${duplicate.name}" already exists with this number in this category.`, { phone: "This vendor already exists." });
+    return duplicateFail(duplicate);
   }
 
   const status = canApprove ? (input.status ?? existing.status) : "PENDING";
@@ -172,7 +191,13 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
     ...(status !== "APPROVED" ? { approvedById: null, approvedAt: null } : {}),
   };
 
-  const vendor = await updateVendorRecord(id, data, input.prices);
+  let vendor;
+  try {
+    vendor = await updateVendorRecord(id, data, input.prices);
+  } catch (error) {
+    if (isUniqueViolation(error)) return duplicateFail(await findDuplicateVendor(input.phone, input.category, id));
+    throw error;
+  }
 
   // Best effort: delete images that were removed in the form so Cloudinary does not fill up.
   const keep = new Set([...input.photos, ...(input.profilePhoto ? [input.profilePhoto] : [])]);

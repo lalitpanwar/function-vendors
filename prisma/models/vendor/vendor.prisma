@@ -28,6 +28,8 @@ model Vendor {
   updatedAt       DateTime       @updatedAt
 
   // The category x area page is the main listing query.
+  // One listing per phone number in a category (the app checks first, this stops races).
+  @@unique([phone, category])
   @@index([category, area])
   @@index([area])
   @@index([verified])
