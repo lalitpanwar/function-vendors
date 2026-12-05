@@ -25,23 +25,33 @@ type Props = {
   onPreview: (publicId: string, url: string) => void;
 };
 
+/** Same picture => same key (SHA-256 of the original bytes), so a duplicate is recognised even after a reload. */
+async function fileKeyOf(file: File) {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /** Compress in the browser, then upload straight to Cloudinary with a server-made signature. */
-async function uploadOne(file: File, vendorId: string): Promise<{ publicId: string; url: string } | { error: string }> {
+async function uploadOne(file: File, vendorId: string, known: Set<string>): Promise<{ publicId: string; url: string } | { error: string } | { duplicate: true }> {
   if (!IMAGE_ALLOWED_TYPES.includes(file.type)) return { error: "Only JPG, PNG or WebP photos are allowed." };
   if (file.size > IMAGE_MAX_ORIGINAL_BYTES) return { error: "Photo is larger than 5 MB." };
 
+  const key = await fileKeyOf(file);
+  const signed = await signVendorPhotoUploadAction(vendorId, key);
+  if (!signed.success) return { error: signed.message };
+  const { cloudName, apiKey, folder, publicId, timestamp, signature } = signed.data;
+  // Already in this vendor's photos (gallery or profile): do not upload it twice.
+  if (known.has(`${folder}/${publicId}`)) return { duplicate: true };
+
   const compressed = await compressImage(file, { maxSide: 1600 });
   if (!compressed) return { error: "This photo could not be read." };
-
-  const signed = await signVendorPhotoUploadAction(vendorId);
-  if (!signed.success) return { error: signed.message };
-  const { cloudName, apiKey, folder, timestamp, signature } = signed.data;
 
   const body = new FormData();
   body.append("file", compressed);
   body.append("api_key", apiKey);
   body.append("timestamp", String(timestamp));
   body.append("folder", folder);
+  body.append("public_id", publicId);
   body.append("signature", signature);
 
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body });
@@ -59,8 +69,9 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
     const file = files?.[0];
     if (!file) return;
     setBusy("profile");
-    const result = await uploadOne(file, vendorId);
+    const result = await uploadOne(file, vendorId, new Set(profilePhoto ? [profilePhoto] : []));
     setBusy(null);
+    if ("duplicate" in result) return void toast.info("This is already the profile photo.");
     if ("error" in result) return void toast.error(result.error);
     onPreview(result.publicId, result.url);
     onChange({ photos, profilePhoto: result.publicId });
@@ -71,16 +82,24 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
     if (!list.length) return;
     setBusy("gallery");
     const added: string[] = [];
+    const known = new Set(photos);
+    let skipped = 0;
     for (const file of list) {
-      const result = await uploadOne(file, vendorId);
+      const result = await uploadOne(file, vendorId, known);
+      if ("duplicate" in result) {
+        skipped++;
+        continue;
+      }
       if ("error" in result) {
         toast.error(`${file.name}: ${result.error}`);
         continue;
       }
       onPreview(result.publicId, result.url);
       added.push(result.publicId);
+      known.add(result.publicId);
     }
     setBusy(null);
+    if (skipped) toast.info(skipped === 1 ? "1 photo was already in the gallery and was skipped." : `${skipped} photos were already in the gallery and were skipped.`);
     if (added.length) onChange({ photos: [...photos, ...added], profilePhoto });
   }
 
