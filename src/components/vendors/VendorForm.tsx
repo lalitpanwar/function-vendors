@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@prisma/client";
-import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, Loader2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -41,12 +41,11 @@ type Props = {
 const areaOptions = AREAS.map((value) => ({ value, label: AREA_META[value].label }));
 const functionOptions = FUNCTIONS.map((value) => ({ value, label: FUNCTION_META[value].label }));
 
-function Section({ step, title, description, children }: { step: number; title: string; description?: string; children: React.ReactNode }) {
+function Section({ title, description, children }: { step?: number; title: string; description?: string; children: React.ReactNode }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2.5 text-base">
-          <span className="flex size-6 items-center justify-center rounded-full bg-logo text-xs font-semibold text-white">{step}</span>
           {title}
         </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
@@ -62,6 +61,36 @@ function newDraftId() {
   return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
 }
 
+const STEP_LABELS = ["Vendor", "Contact", "Details", "Rates", "Photos", "Review"];
+
+function Stepper({ steps, current, onGo }: { steps: { label: string; done: boolean; error: boolean }[]; current: number; onGo: (index: number) => void }) {
+  return (
+    <ol className="mx-auto flex max-w-3xl items-center">
+      {steps.map((s, index) => (
+        <li key={s.label} className={cn("flex items-center", index < steps.length - 1 && "flex-1")}>
+          <button
+            type="button"
+            onClick={() => onGo(index)}
+            aria-current={index === current ? "step" : undefined}
+            className={cn("flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm font-medium transition-colors hover:bg-muted", index === current ? "text-foreground" : "text-muted-foreground")}
+          >
+            <span
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                s.error ? "bg-destructive text-white" : index === current ? "bg-logo text-white" : s.done ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-muted",
+              )}
+            >
+              {s.done && index !== current && !s.error ? <Check className="size-3.5" /> : index + 1}
+            </span>
+            <span className={cn(index === current ? "inline" : "hidden md:inline")}>{s.label}</span>
+          </button>
+          {index < steps.length - 1 && <div className={cn("mx-1 h-px flex-1", s.done ? "bg-emerald-500/40" : "bg-border")} />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function FieldError({ message }: { message?: string }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null;
 }
@@ -75,6 +104,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [step, setStep] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
   const addAnother = useRef(false);
 
@@ -91,7 +121,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
     if (next === form.category) return;
     const hadData = form.prices.length > 0 || Object.keys(form.details).length > 0;
     setForm((prev) => ({ ...prev, category: next, prices: [], details: {} }));
-    if (hadData) toast.info("Category badli: is category ke hisaab se details aur rates dobara bharo.");
+    if (hadData) toast.info("Category changed: fill in the details and rates again for this category.");
   }
 
   function setRows(kind: "SERVICE" | "PRODUCT", rows: VendorFormState["prices"]) {
@@ -150,14 +180,37 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
       const fieldErrors = ("errors" in result ? result.errors : {}) as FormErrors;
       setErrors(fieldErrors);
       setFormError(result.message);
+      const failing = Object.keys(fieldErrors).map(stepOfError);
+      if (failing.length) setStep(Math.min(...failing));
       topRef.current?.scrollIntoView({ behavior: "smooth" });
     });
+  }
+
+
+  const LAST = STEP_LABELS.length - 1;
+  const stepOfError = (key: string) =>
+    /^(name|category)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
+  const errorSteps = new Set(Object.keys(errors).map(stepOfError));
+  const steps = [
+    { label: STEP_LABELS[0], done: Boolean(form.name.trim() && form.category), error: errorSteps.has(0) },
+    { label: STEP_LABELS[1], done: Boolean(form.phone.trim() && form.area), error: errorSteps.has(1) },
+    { label: STEP_LABELS[2], done: form.functions.length > 0, error: errorSteps.has(2) },
+    { label: STEP_LABELS[3], done: form.prices.length > 0, error: errorSteps.has(3) },
+    { label: STEP_LABELS[4], done: form.photos.length > 0 || Boolean(form.profilePhoto), error: errorSteps.has(4) },
+    { label: STEP_LABELS[5], done: false, error: errorSteps.has(5) },
+  ];
+
+  function goNext() {
+    if (step === 0 && !(form.name.trim() && form.category)) return void toast.error("Enter the name and choose a category.");
+    if (step === 1 && !(form.phone.trim() && form.area)) return void toast.error("Enter the phone number and area.");
+    setStep(Math.min(step + 1, LAST));
+    topRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
   const errorCount = Object.keys(errors).length;
   const summary = useMemo(
     () => [
-      { label: "Naam, category", done: Boolean(form.name.trim() && form.category) },
+      { label: "Name, category", done: Boolean(form.name.trim() && form.category) },
       { label: "Phone, area", done: Boolean(form.phone.trim() && form.area) },
       { label: "Functions", done: form.functions.length > 0 },
       { label: `Rates (${form.prices.length})`, done: form.prices.length > 0 },
@@ -169,7 +222,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        submit(false);
+        if (step < LAST && mode === "create") goNext();
+        else submit(false);
       }}
       className="space-y-6"
     >
@@ -179,20 +233,22 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
         <Alert variant="destructive">
           <TriangleAlert />
           <AlertDescription>
-            {formError || "Form me galti hai."}
-            {errorCount > 0 && <span className="block text-xs opacity-80">{errorCount} jagah dhyan do: red message wale fields theek karo.</span>}
+            {formError || "Please fix the errors in the form."}
+            {errorCount > 0 && <span className="block text-xs opacity-80">{errorCount} places need attention: fix the fields marked in red.</span>}
           </AlertDescription>
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="min-w-0 space-y-6">
-          <Section step={1} title="Vendor kaun hai?" description="Naam aur kaam ki category.">
+      <Stepper steps={steps} current={step} onGo={setStep} />
+
+      <div className="mx-auto max-w-3xl space-y-6">
+          <div className={step === 0 ? "space-y-6" : "hidden"}>
+          <Section step={1} title="Who is the vendor?" description="Business name and what they do.">
             <div className="space-y-1.5">
               <Label htmlFor="name">
-                Vendor / dukaan ka naam <span className="text-destructive">*</span>
+                Vendor / business name <span className="text-destructive">*</span>
               </Label>
-              <Input id="name" value={form.name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("name", e.target.value)} placeholder="jaise: Sharma Tent House" autoComplete="off" aria-invalid={Boolean(errors.name)} />
+              <Input id="name" value={form.name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("name", e.target.value)} placeholder="e.g. Sharma Tent House" autoComplete="off" aria-invalid={Boolean(errors.name)} />
               <FieldError message={errors.name} />
             </div>
 
@@ -225,13 +281,16 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             </div>
           </Section>
 
-          <Section step={2} title="Phone aur jagah" description="Customer isi number pe call ya WhatsApp karega.">
+          </div>
+
+          <div className={step === 1 ? "space-y-6" : "hidden"}>
+          <Section step={2} title="Phone and location" description="Customers will call or WhatsApp this number.">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="phone">
                   Mobile number <span className="text-destructive">*</span>
                 </Label>
-                <Input id="phone" type="tel" inputMode="numeric" value={form.phone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("phone", e.target.value)} placeholder="10 digit number" autoComplete="off" aria-invalid={Boolean(errors.phone)} />
+                <Input id="phone" type="tel" inputMode="numeric" value={form.phone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("phone", e.target.value)} placeholder="10-digit number" autoComplete="off" aria-invalid={Boolean(errors.phone)} />
                 <FieldError message={errors.phone} />
               </div>
               <div className="space-y-1.5">
@@ -239,7 +298,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                 <Input id="whatsapp" type="tel" inputMode="numeric" value={form.sameWhatsapp ? form.phone : form.whatsapp} disabled={form.sameWhatsapp} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("whatsapp", e.target.value)} aria-invalid={Boolean(errors.whatsapp)} />
                 <label className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Checkbox checked={form.sameWhatsapp} onCheckedChange={(checked: boolean) => set("sameWhatsapp", checked === true)} />
-                  Phone wala hi WhatsApp hai
+                  WhatsApp is the same number
                 </label>
                 <FieldError message={errors.whatsapp} />
               </div>
@@ -247,36 +306,42 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
             <div className="space-y-2">
               <Label>
-                Dukaan / office kis area me hai <span className="text-destructive">*</span>
+                Which area is the shop / office in <span className="text-destructive">*</span>
               </Label>
               <ToggleChips single options={areaOptions} value={form.area ? [form.area] : []} onChange={(next) => set("area", next[0] ?? "")} />
               <FieldError message={errors.area} />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="address">Pura pata (optional)</Label>
-              <Input id="address" value={form.address} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("address", e.target.value)} placeholder="gali, landmark" aria-invalid={Boolean(errors.address)} />
+              <Label htmlFor="address">Full address (optional)</Label>
+              <Input id="address" value={form.address} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("address", e.target.value)} placeholder="street, landmark" aria-invalid={Boolean(errors.address)} />
               <FieldError message={errors.address} />
             </div>
 
             <div className="space-y-2">
-              <Label>Kin areas me service dete hain</Label>
+              <Label>Areas they serve</Label>
               <ToggleChips options={areaOptions} value={form.serviceArea} onChange={(next) => set("serviceArea", next)} />
             </div>
           </Section>
 
-          <Section step={3} title="Kis function ke liye" description="Shaadi, jagran, bhandara... jo bhi ye vendor karta hai.">
+          </div>
+
+          <div className={step === 2 ? "space-y-6" : "hidden"}>
+          <Section step={3} title="Functions" description="Shaadi, jagran, bhandara... whatever this vendor works for.">
             <ToggleChips options={functionOptions} value={form.functions} onChange={(next) => set("functions", next)} />
             <FieldError message={errors.functions} />
           </Section>
 
           {hasDetails && (
-            <Section step={4} title={`${form.category ? CATEGORY_META[form.category].label : ""} ki details`} description="Jo pata ho wahi bharo. Baaki khali chhod do.">
+            <Section step={4} title={`${form.category ? CATEGORY_META[form.category].label : ""} details`} description="Fill what you know. Leave the rest empty.">
               <CategoryDetails category={form.category} value={form.details} onChange={(next) => set("details", next)} errors={errors} />
             </Section>
           )}
 
-          <Section step={hasDetails ? 5 : 4} title="Services aur products ke rate" description="Is category ki list me se chuno, phir rate daalo. Jo list me nahi, wo apne se jod sakte ho.">
+          </div>
+
+          <div className={step === 3 ? "space-y-6" : "hidden"}>
+          <Section step={hasDetails ? 5 : 4} title="Services, products and rates" description="Pick from this category's list, then enter the rate. If something is missing, you can add it.">
             <PriceSection kind="SERVICE" category={form.category} catalog={catalog} rows={serviceRows} allRows={form.prices} errors={errors} onRowsChange={(rows) => setRows("SERVICE", rows)} onCatalogAdd={(item) => setCatalog((prev) => [...prev, item])} />
             <div className="border-t" />
             <PriceSection kind="PRODUCT" category={form.category} catalog={catalog} rows={productRows} allRows={form.prices} errors={errors} onRowsChange={(rows) => setRows("PRODUCT", rows)} onCatalogAdd={(item) => setCatalog((prev) => [...prev, item])} />
@@ -288,7 +353,10 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             </datalist>
           </Section>
 
-          <Section step={hasDetails ? 6 : 5} title="Photos" description="Profile photo aur gallery. Customer ko vendor page par dikhegi.">
+          </div>
+
+          <div className={step === 4 ? "space-y-6" : "hidden"}>
+          <Section step={hasDetails ? 6 : 5} title="Photos" description="Profile photo and gallery. Shown to customers on the vendor page.">
             <PhotoSection
               vendorId={mode === "edit" && vendorId ? vendorId : draftId}
               photos={form.photos}
@@ -301,14 +369,32 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             />
           </Section>
 
-          <Section step={hasDetails ? 7 : 6} title="Aur jaankari" description="Optional.">
+          </div>
+
+          <div className={step === 5 ? "space-y-6" : "hidden"}>
+          <Section step={6} title="Review and save" description="Check everything once, then save.">
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="mb-3 text-sm font-medium">{form.name.trim() || "No name"} · {form.category ? CATEGORY_META[form.category].label : "No category"}{form.area ? ` · ${AREA_META[form.area].label}` : ""}</p>
+              <ul className="grid gap-2 text-sm sm:grid-cols-2">
+                {summary.map((item) => (
+                  <li key={item.label} className={cn("flex items-center gap-2", item.done ? "text-foreground" : "text-muted-foreground")}>
+                    <CircleCheck className={cn("size-4", item.done ? "text-emerald-600" : "opacity-30")} />
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+              {!canApprove && (
+                <p className="mt-3 rounded-md bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">After saving, this vendor stays &quot;Pending approval&quot;. It appears on the public site once an admin approves it.</p>
+              )}
+            </div>
+
             <div className="space-y-1.5">
-              <Label htmlFor="description">Vendor ke baare me</Label>
-              <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 line: kya khaas hai, kitne saal se kaam kar rahe hain" />
+              <Label htmlFor="description">About the vendor</Label>
+              <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 lines: what is special, how many years in business" />
               <FieldError message={errors.description} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="source">Ye data kahan se aaya</Label>
+              <Label htmlFor="source">Where did this data come from</Label>
               <Input id="source" value={form.source} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("source", e.target.value)} placeholder="market visit, reference, venue website..." />
             </div>
           </Section>
@@ -317,7 +403,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Admin controls</CardTitle>
-                <CardDescription>Ye sirf approve/verify karne wale staff ko dikhta hai.</CardDescription>
+                <CardDescription>Only staff who can approve or verify see this.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
                 {canApprove && (
@@ -325,7 +411,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                     <Label>Status</Label>
                     <ToggleChips single options={VENDOR_STATUSES.map((value) => ({ value, label: VENDOR_STATUS_META[value].label }))} value={[form.status]} onChange={(next) => set("status", next[0] ?? "PENDING")} />
                     {form.status === "REJECTED" && (
-                      <Input value={form.rejectionReason} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("rejectionReason", e.target.value)} placeholder="Reject karne ki wajah" />
+                      <Input value={form.rejectionReason} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("rejectionReason", e.target.value)} placeholder="Reason for rejecting" />
                     )}
                   </div>
                 )}
@@ -333,7 +419,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                   <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
                     <label className="flex items-center gap-2 text-sm">
                       <Switch checked={form.verified} onCheckedChange={(checked: boolean) => set("verified", checked)} />
-                      Verified (khud jaanch liya)
+                      Verified (checked in person)
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                       <Switch checked={form.plan === "FEATURED"} onCheckedChange={(checked: boolean) => set("plan", checked ? "FEATURED" : "FREE")} />
@@ -344,47 +430,41 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               </CardContent>
             </Card>
           )}
-        </div>
-
-        <aside className="hidden lg:block">
-          <Card className="sticky top-20">
-            <CardHeader>
-              <CardTitle className="text-base">{form.name.trim() || "Naya vendor"}</CardTitle>
-              <CardDescription>
-                {form.category ? CATEGORY_META[form.category].label : "Category chuno"}
-                {form.area ? ` · ${AREA_META[form.area].label}` : ""}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-2 text-sm">
-                {summary.map((item) => (
-                  <li key={item.label} className={cn("flex items-center gap-2", item.done ? "text-foreground" : "text-muted-foreground")}>
-                    <CircleCheck className={cn("size-4", item.done ? "text-emerald-600" : "opacity-30")} />
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
-              {!canApprove && mode === "create" && (
-                <p className="rounded-md bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">Save karne par vendor &quot;Pending&quot; rahega. Admin approve karega tab public site pe aayega.</p>
-              )}
-            </CardContent>
-          </Card>
-        </aside>
+          </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
-          Cancel
-        </Button>
-        {mode === "create" && (
-          <Button type="button" variant="outline" disabled={pending} onClick={() => submit(true)}>
-            Save aur naya add karo
-          </Button>
-        )}
-        <Button type="submit" disabled={pending}>
-          {pending && <Loader2 className="size-4 animate-spin" />}
-          {mode === "edit" ? "Save karo" : "Vendor save karo"}
-        </Button>
+      <div className="sticky bottom-0 z-30 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            {step > 0 ? (
+              <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
+                <ArrowLeft className="size-4" /> Back
+              </Button>
+            ) : (
+              <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
+                Cancel
+              </Button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {step === LAST && mode === "create" && (
+              <Button type="button" variant="outline" disabled={pending} onClick={() => submit(true)}>
+                Save and add another
+              </Button>
+            )}
+            {step < LAST && (
+              <Button type={mode === "edit" ? "button" : "submit"} variant={mode === "edit" ? "outline" : "default"} onClick={mode === "edit" ? goNext : undefined} disabled={pending}>
+                Next <ArrowRight className="size-4" />
+              </Button>
+            )}
+            {(step === LAST || mode === "edit") && (
+              <Button type="submit" disabled={pending}>
+                {pending && <Loader2 className="size-4 animate-spin" />}
+                {mode === "edit" ? "Save changes" : "Save vendor"}
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   );

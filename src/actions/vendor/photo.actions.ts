@@ -15,14 +15,14 @@ const VENDOR_ID = /^[a-z0-9]{20,40}$/;
  */
 export async function signVendorPhotoUploadAction(vendorId: string) {
   const access = await getAccess();
-  if (!access?.can("MANAGE_VENDORS")) return fail("Aapko photo upload karne ki permission nahi hai.");
+  if (!access?.can("MANAGE_VENDORS")) return fail("You don't have permission to upload photos.");
   if (!isCloudinaryConfigured()) return fail(CLOUDINARY_NOT_CONFIGURED_MESSAGE);
-  if (typeof vendorId !== "string" || !VENDOR_ID.test(vendorId)) return fail("Galat vendor.");
+  if (typeof vendorId !== "string" || !VENDOR_ID.test(vendorId)) return fail("Invalid vendor.");
 
   // An existing vendor: same edit rule as the form. A new one: the id is only a draft.
   const existing = await findVendorById(vendorId);
   if (existing && !access.can("APPROVE_VENDORS") && !(existing.createdById === access.userId && existing.status !== "APPROVED")) {
-    return fail("Is vendor ki photo aap nahi badal sakte.");
+    return fail("You can't change this vendor's photos.");
   }
 
   const folder = cloudinaryFolders.vendor(vendorId);

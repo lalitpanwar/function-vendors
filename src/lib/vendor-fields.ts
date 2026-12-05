@@ -25,31 +25,31 @@ const opts = (...labels: string[]): Option[] =>
 
 export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
   MARRIAGE_HALL: [
-    { key: "capacity", label: "Kitne log", type: "number", min: 1, max: 20000, unit: "log" },
+    { key: "capacity", label: "Guest capacity", type: "number", min: 1, max: 20000, unit: "people" },
     { key: "venueType", label: "Venue", type: "multi", options: opts("Hall", "Lawn", "Farm house") },
-    { key: "hasAC", label: "AC hai", type: "boolean" },
-    { key: "outsideCatering", label: "Bahar ka halwai allowed", type: "boolean" },
-    { key: "outsideDecor", label: "Bahar ka decorator allowed", type: "boolean" },
+    { key: "hasAC", label: "Air-conditioned", type: "boolean" },
+    { key: "outsideCatering", label: "Outside caterer allowed", type: "boolean" },
+    { key: "outsideDecor", label: "Outside decorator allowed", type: "boolean" },
     { key: "parking", label: "Parking", type: "boolean" },
-    { key: "rooms", label: "Kamre", type: "number", min: 0, max: 500 },
+    { key: "rooms", label: "Rooms", type: "number", min: 0, max: 500 },
   ],
   TENT_HOUSE: [
-    { key: "maxGuests", label: "Kitne logon tak ka tent", type: "number", min: 1, max: 20000, unit: "log" },
-    { key: "items", label: "Saman", type: "multi", options: opts("Chairs", "Shamiyana", "Cooler", "Gadde", "Stage", "Bartan") },
+    { key: "maxGuests", label: "Largest tent (guests)", type: "number", min: 1, max: 20000, unit: "people" },
+    { key: "items", label: "Items", type: "multi", options: opts("Chairs", "Shamiyana", "Cooler", "Gadde", "Stage", "Bartan") },
   ],
   HALWAI: [
-    { key: "foodType", label: "Khana", type: "multi", options: opts("Veg", "Non-veg", "Bina pyaaz-lahsun") },
-    { key: "minPlates", label: "Kam se kam plate", type: "number", min: 1, max: 100000, unit: "plate" },
+    { key: "foodType", label: "Food type", type: "multi", options: opts("Veg", "Non-veg", "No onion-garlic") },
+    { key: "minPlates", label: "Minimum plates", type: "number", min: 1, max: 100000, unit: "plate" },
   ],
   WATER_SUPPLIER: [
-    { key: "types", label: "Kya dete hain", type: "multi", options: opts("Camper 20L", "Tanker", "Bottle") },
-    { key: "minOrder", label: "Kam se kam order", type: "number", min: 1, max: 100000 },
+    { key: "types", label: "Supplies", type: "multi", options: opts("Camper 20L", "Tanker", "Bottle") },
+    { key: "minOrder", label: "Minimum order", type: "number", min: 1, max: 100000 },
   ],
   BALLOON_DECORATOR: [
     { key: "themes", label: "Theme", type: "multi", options: opts("Birthday", "Baby shower", "Anniversary", "Welcome baby") },
   ],
   PHOOL_WALA: [
-    { key: "work", label: "Kaam", type: "multi", options: opts("Mandap", "Jaimala", "Gaadi sajana", "Stage", "Puja") },
+    { key: "work", label: "Work", type: "multi", options: opts("Mandap", "Jaimala", "Gaadi sajana", "Stage", "Puja") },
   ],
 };
 

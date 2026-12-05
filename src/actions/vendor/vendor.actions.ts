@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { fail } from "@/lib/result";
 import { getAccess } from "@/lib/access";
 import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
-import { createVendor, proposeCatalogItem, updateVendor } from "@/services/vendor/vendor.service";
+import { createVendor, proposeCatalogItem, quickChangeVendor, updateVendor, type QuickChange } from "@/services/vendor/vendor.service";
 
 // Server Actions are public POST endpoints: every one starts with the live
 // session + permission check (inside the service, from the actor built here).
@@ -28,7 +28,7 @@ function revalidateVendorPages(vendor: Revalidatable) {
 
 export async function createVendorAction(raw: unknown) {
   const actor = await getActor();
-  if (!actor) return fail("Dobara login karo.");
+  if (!actor) return fail("Please sign in again.");
 
   const result = await createVendor(raw, actor);
   if (result.success && result.data) revalidateVendorPages(result.data as Revalidatable);
@@ -37,8 +37,8 @@ export async function createVendorAction(raw: unknown) {
 
 export async function updateVendorAction(id: string, raw: unknown) {
   const actor = await getActor();
-  if (!actor) return fail("Dobara login karo.");
-  if (typeof id !== "string" || !id) return fail("Galat vendor.");
+  if (!actor) return fail("Please sign in again.");
+  if (typeof id !== "string" || !id) return fail("Invalid vendor.");
 
   const result = await updateVendor(id, raw, actor);
   if (result.success && result.data) {
@@ -53,6 +53,16 @@ export async function updateVendorAction(id: string, raw: unknown) {
 
 export async function proposeCatalogItemAction(raw: unknown) {
   const actor = await getActor();
-  if (!actor) return fail("Dobara login karo.");
+  if (!actor) return fail("Please sign in again.");
   return proposeCatalogItem(raw, actor);
+}
+
+export async function quickChangeVendorAction(id: string, change: QuickChange) {
+  const actor = await getActor();
+  if (!actor) return fail("Please sign in again.");
+  if (typeof id !== "string" || !id) return fail("Invalid vendor.");
+
+  const result = await quickChangeVendor(id, change, actor);
+  if (result.success && result.data) revalidateVendorPages(result.data as Revalidatable);
+  return result;
 }

@@ -35,6 +35,8 @@ export async function listVendors() {
       plan: true,
       updatedAt: true,
       createdById: true,
+      profilePhoto: true,
+      photos: true,
       _count: { select: { prices: true } },
     },
   });
@@ -57,6 +59,11 @@ export async function createVendorRecord(data: VendorWriteData, prices: PriceRow
     data: { ...data, prices: priceCreate(prices) },
     select: { id: true, slug: true, category: true, area: true, status: true },
   });
+}
+
+/** Change a few columns without touching prices. */
+export async function patchVendor(id: string, data: Prisma.VendorUncheckedUpdateInput) {
+  return prisma.vendor.update({ where: { id }, data, select: { id: true, slug: true, category: true, area: true, status: true } });
 }
 
 export async function updateVendorRecord(id: string, data: Partial<Omit<VendorWriteData, "id">>, prices: PriceRow[]) {

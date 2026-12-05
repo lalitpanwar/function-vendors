@@ -16,12 +16,12 @@ type Props = {
   errors: FormErrors;
 };
 
-/** Haan / Nahi / Pata nahi: "not asked" must stay different from "no". */
+/** Yes / No / Unknown: "not asked" must stay different from "no". */
 function TriState({ value, onChange }: { value: unknown; onChange: (next: boolean | undefined) => void }) {
   const options: { label: string; v: boolean | undefined }[] = [
-    { label: "Haan", v: true },
-    { label: "Nahi", v: false },
-    { label: "Pata nahi", v: undefined },
+    { label: "Yes", v: true },
+    { label: "No", v: false },
+    { label: "Unknown", v: undefined },
   ];
   return (
     <div className="inline-flex overflow-hidden rounded-lg border" role="radiogroup">

@@ -11,6 +11,7 @@ import {
   findVendorExists,
   findVendorById,
   findVendorBySlug,
+  patchVendor,
   updateVendorRecord,
   type VendorWriteData,
 } from "@/repositories/vendor/vendor.repository";
@@ -56,7 +57,7 @@ async function parseVendor(raw: unknown, actor: Actor, vendorId: string | undefi
   const allPhotos = [...input.photos, ...(input.profilePhoto ? [input.profilePhoto] : [])];
   const folder = vendorId ? `${cloudinaryFolders.vendor(vendorId)}/` : null;
   if (allPhotos.length && (!folder || allPhotos.some((id) => !id.startsWith(folder) || id.includes("..")))) {
-    return { error: invalid({ photos: "Photo galat jagah ki hai. Dobara upload karo." }) };
+    return { error: invalid({ photos: "This photo is not in the right place. Upload it again." }) };
   }
 
   const items = input.prices.length ? await findCatalogItemsByIds(input.prices.map((p) => p.catalogItemId)) : [];
@@ -68,7 +69,7 @@ async function parseVendor(raw: unknown, actor: Actor, vendorId: string | undefi
     if (!usable) {
       return {
         error: invalid({
-          [`prices.${index}.catalogItemId`]: "Ye item is category ka nahi hai. Dobara chuno.",
+          [`prices.${index}.catalogItemId`]: "This item doesn't belong to this category. Choose again.",
         }),
       };
     }
@@ -77,19 +78,19 @@ async function parseVendor(raw: unknown, actor: Actor, vendorId: string | undefi
 }
 
 export async function createVendor(raw: unknown, actor: Actor) {
-  if (!can(actor, "MANAGE_VENDORS")) return fail("Aapko vendor add karne ki permission nahi hai.");
+  if (!can(actor, "MANAGE_VENDORS")) return fail("You don't have permission to add vendors.");
 
   // The form picks the id up front so photos can be uploaded into vendors/<id>/ before the first save.
   const draftId = (raw as { id?: unknown } | null)?.id;
   const newId = typeof draftId === "string" && draftId ? draftId : undefined;
-  if (newId && (await findVendorExists(newId))) return fail("Ye vendor pehle save ho chuka hai. Page refresh karo.");
+  if (newId && (await findVendorExists(newId))) return fail("This vendor was already saved. Refresh the page.");
 
   const { input, error } = await parseVendor(raw, actor, newId);
   if (error) return error;
 
   const duplicate = await findDuplicateVendor(input.phone, input.category);
   if (duplicate) {
-    return fail(`Is number se is category me "${duplicate.name}" pehle se hai.`, { phone: "Ye vendor pehle se maujood hai." });
+    return fail(`"${duplicate.name}" already exists with this number in this category.`, { phone: "This vendor already exists." });
   }
 
   const canApprove = can(actor, "APPROVE_VENDORS");
@@ -122,21 +123,21 @@ export async function createVendor(raw: unknown, actor: Actor) {
   };
 
   const vendor = await createVendorRecord(data, input.prices);
-  return ok(status === "APPROVED" ? "Vendor add ho gaya." : "Vendor add ho gaya. Admin ke approve karne ke baad live hoga.", vendor);
+  return ok(status === "APPROVED" ? "Vendor added." : "Vendor added. It goes live after an admin approves it.", vendor);
 }
 
 export async function updateVendor(id: string, raw: unknown, actor: Actor) {
-  if (!can(actor, "MANAGE_VENDORS")) return fail("Aapko vendor edit karne ki permission nahi hai.");
+  if (!can(actor, "MANAGE_VENDORS")) return fail("You don't have permission to edit vendors.");
 
   const existing = await findVendorById(id);
-  if (!existing) return fail("Vendor nahi mila.");
+  if (!existing) return fail("Vendor not found.");
 
   const canApprove = can(actor, "APPROVE_VENDORS");
   const canVerify = can(actor, "VERIFY_VENDORS");
 
   // Without approval rights: only your own vendor that is not live yet.
   if (!canApprove && !(existing.createdById === actor.id && existing.status !== "APPROVED")) {
-    return fail("Ye vendor aap edit nahi kar sakte. Sirf apna pending ya rejected vendor edit hota hai.");
+    return fail("You can't edit this vendor. You can edit only your own pending or rejected vendors.");
   }
 
   const { input, error } = await parseVendor(raw, actor, id);
@@ -144,7 +145,7 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
 
   const duplicate = await findDuplicateVendor(input.phone, input.category, id);
   if (duplicate) {
-    return fail(`Is number se is category me "${duplicate.name}" pehle se hai.`, { phone: "Ye vendor pehle se maujood hai." });
+    return fail(`"${duplicate.name}" already exists with this number in this category.`, { phone: "This vendor already exists." });
   }
 
   const status = canApprove ? (input.status ?? existing.status) : "PENDING";
@@ -180,12 +181,12 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
     cloudinary.uploader.destroy(publicId).catch(() => undefined);
   }
 
-  return ok("Vendor save ho gaya.", { ...vendor, previous: { slug: existing.slug, category: existing.category, area: existing.area, status: existing.status } });
+  return ok("Vendor saved.", { ...vendor, previous: { slug: existing.slug, category: existing.category, area: existing.area, status: existing.status } });
 }
 
 /** Staff cannot find a service/product in the catalog: propose one. */
 export async function proposeCatalogItem(raw: unknown, actor: Actor) {
-  if (!can(actor, "MANAGE_VENDORS")) return fail("Aapko ye karne ki permission nahi hai.");
+  if (!can(actor, "MANAGE_VENDORS")) return fail("You don't have permission to do this.");
 
   const parsed = catalogProposalSchema.safeParse(raw);
   if (!parsed.success) return invalid(flattenIssues(parsed.error.issues));
@@ -194,8 +195,8 @@ export async function proposeCatalogItem(raw: unknown, actor: Actor) {
   const slug = slugify(name) || `item-${randomSuffix(6)}`;
   const existing = await findCatalogItemBySlug(category, slug);
   if (existing) {
-    if (!existing.isActive) return fail("Ye item band kiya hua hai.");
-    return ok("Ye item pehle se list me hai.", existing);
+    if (!existing.isActive) return fail("This item is disabled.");
+    return ok("This item is already in the list.", existing);
   }
 
   const item = await createCatalogItem({
@@ -207,5 +208,28 @@ export async function proposeCatalogItem(raw: unknown, actor: Actor) {
     isApproved: can(actor, "APPROVE_VENDORS"),
     proposedById: actor.id,
   });
-  return ok(item.isApproved ? "Item list me jud gaya." : "Item jud gaya. Admin approve karega to sabko dikhega.", item);
+  return ok(item.isApproved ? "Item added to the list." : "Item added. It becomes visible to everyone once an admin approves it.", item);
+}
+
+export type QuickChange = { type: "approve" } | { type: "reject"; reason?: string } | { type: "verified"; value: boolean };
+
+/** One-click changes from the vendor list. Same permissions as the full form. */
+export async function quickChangeVendor(id: string, change: QuickChange, actor: Actor) {
+  const existing = await findVendorById(id);
+  if (!existing) return fail("Vendor not found.");
+
+  if (change.type === "verified") {
+    if (!can(actor, "VERIFY_VENDORS")) return fail("You don't have permission to verify vendors.");
+    const vendor = await patchVendor(id, { verified: Boolean(change.value) });
+    return ok(change.value ? "Marked as verified." : "Verified mark removed.", vendor);
+  }
+
+  if (!can(actor, "APPROVE_VENDORS")) return fail("You don't have permission to approve or reject vendors.");
+  if (change.type === "approve") {
+    const vendor = await patchVendor(id, { status: "APPROVED", rejectionReason: null, approvedById: actor.id, approvedAt: new Date() });
+    return ok("Vendor approved. It is now live on the site.", vendor);
+  }
+  const reason = change.reason?.trim().slice(0, 200) || null;
+  const vendor = await patchVendor(id, { status: "REJECTED", rejectionReason: reason, approvedById: null, approvedAt: null });
+  return ok("Vendor rejected.", vendor);
 }

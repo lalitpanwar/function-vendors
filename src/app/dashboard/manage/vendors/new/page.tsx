@@ -16,7 +16,7 @@ export default async function NewVendorPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Naya vendor" description="Vendor ki jaankari bharo. Category chunte hi uske hisaab se services aur products aayenge." />
+      <PageHeader title="New vendor" description="Fill in the vendor's details. Services and products depend on the category you choose." />
       <VendorForm
         mode="create"
         catalog={catalog}

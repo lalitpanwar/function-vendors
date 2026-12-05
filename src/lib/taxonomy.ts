@@ -50,8 +50,8 @@ export const FUNCTION_META = {
 } satisfies Record<FunctionType, Meta>;
 
 export const PRICE_KIND_META = {
-  SERVICE: { label: "Services", single: "Service", hi: "सेवाएँ", hint: "Kaam ka rate, jaise pre-wedding shoot" },
-  PRODUCT: { label: "Products", single: "Product", hi: "सामान", hint: "Cheez ka rate, jaise camper, kursi, jaimala" },
+  SERVICE: { label: "Services", single: "Service", hi: "सेवाएँ", hint: "Work you do, e.g. pre-wedding shoot" },
+  PRODUCT: { label: "Products", single: "Product", hi: "सामान", hint: "Things you sell or rent, e.g. camper, chair, jaimala" },
 } satisfies Record<PriceKind, { label: string; single: string; hi: string; hint: string }>;
 
 export const VENDOR_STATUS_META = {

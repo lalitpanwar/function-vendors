@@ -27,11 +27,11 @@ type Props = {
 
 /** Compress in the browser, then upload straight to Cloudinary with a server-made signature. */
 async function uploadOne(file: File, vendorId: string): Promise<{ publicId: string; url: string } | { error: string }> {
-  if (!IMAGE_ALLOWED_TYPES.includes(file.type)) return { error: "Sirf JPG, PNG ya WebP photo chalegi." };
-  if (file.size > IMAGE_MAX_ORIGINAL_BYTES) return { error: "Photo 5 MB se badi hai." };
+  if (!IMAGE_ALLOWED_TYPES.includes(file.type)) return { error: "Only JPG, PNG or WebP photos are allowed." };
+  if (file.size > IMAGE_MAX_ORIGINAL_BYTES) return { error: "Photo is larger than 5 MB." };
 
   const compressed = await compressImage(file, { maxSide: 1600 });
-  if (!compressed) return { error: "Ye photo padh nahi paye." };
+  if (!compressed) return { error: "This photo could not be read." };
 
   const signed = await signVendorPhotoUploadAction(vendorId);
   if (!signed.success) return { error: signed.message };
@@ -45,7 +45,7 @@ async function uploadOne(file: File, vendorId: string): Promise<{ publicId: stri
   body.append("signature", signature);
 
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body });
-  if (!res.ok) return { error: "Upload nahi hua. Dobara try karo." };
+  if (!res.ok) return { error: "Upload failed. Please try again." };
   const json = (await res.json()) as { public_id: string; secure_url: string };
   return { publicId: json.public_id, url: json.secure_url };
 }
@@ -90,7 +90,7 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
   if (!enabled) {
     return (
       <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-        Photo upload abhi band hai. <code>.env</code> me CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY aur CLOUDINARY_API_SECRET daalo, phir server restart karo.
+        Photo upload is not set up. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to <code>.env</code>, then restart the server.
       </p>
     );
   }
@@ -111,11 +111,11 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => profileInput.current?.click()}>
               {busy === "profile" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
-              {profilePhoto ? "Badlo" : "Photo chuno"}
+              {profilePhoto ? "Change" : "Choose photo"}
             </Button>
             {profilePhoto && (
               <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ photos, profilePhoto: null })}>
-                Hatao
+                Remove
               </Button>
             )}
           </div>
@@ -130,13 +130,13 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
           </p>
           <Button type="button" variant="outline" size="sm" disabled={busy !== null || photos.length >= MAX_PHOTOS} onClick={() => galleryInput.current?.click()}>
             {busy === "gallery" ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-            Photos jodo
+            Add photos
           </Button>
           <input ref={galleryInput} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addGallery(e.target.files); e.target.value = ""; }} />
         </div>
 
         {photos.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Abhi koi photo nahi. Kaam, hall ya saman ki photo jodo (max {MAX_PHOTOS}, har ek 5 MB tak).</p>
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">No photos yet. Add photos of the work, venue or items (max {MAX_PHOTOS}, up to 5 MB each).</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {photos.map((id, index) => (
@@ -149,10 +149,10 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
                 <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-black/60 p-1">
                   {index !== 0 ? (
                     <button type="button" onClick={() => makeFirst(id)} className="flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px]">
-                      <Star className="size-3" /> Cover
+                      <Star className="size-3" /> Make cover
                     </button>
                   ) : <span />}
-                  <button type="button" aria-label="Photo hatao" onClick={() => removePhoto(id)} className="rounded bg-white/90 p-0.5">
+                  <button type="button" aria-label="Remove photo" onClick={() => removePhoto(id)} className="rounded bg-white/90 p-0.5">
                     <X className="size-3.5" />
                   </button>
                 </div>

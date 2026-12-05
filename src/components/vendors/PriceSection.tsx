@@ -82,15 +82,15 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
           <PopoverTrigger asChild>
             <Button type="button" variant="outline" size="sm" disabled={!category}>
               <Plus className="size-4" />
-              {meta.single} jodo
+              Add {meta.single.toLowerCase()}
               <ChevronsUpDown className="size-3.5 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] p-0">
             <Command>
-              <CommandInput placeholder={`${meta.single} dhundo ya likho...`} value={query} onValueChange={setQuery} />
+              <CommandInput placeholder={`Search or type a ${meta.single.toLowerCase()}...`} value={query} onValueChange={setQuery} />
               <CommandList>
-                <CommandEmpty>{typed ? "List me nahi mila." : "Koi item nahi bacha."}</CommandEmpty>
+                <CommandEmpty>{typed ? "Not in the list." : "No items left."}</CommandEmpty>
                 <CommandGroup>
                   {available.map((item) => (
                     <CommandItem key={item.id} value={item.name} onSelect={() => add(item)}>
@@ -104,7 +104,7 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
                 <div className="border-t p-2">
                   <Button type="button" variant="ghost" size="sm" className="w-full justify-start" disabled={proposing} onClick={propose}>
                     <Sparkles className="size-4" />
-                    {proposing ? "Jod raha hai..." : `"${typed}" list me nahi hai, jodo`}
+                    {proposing ? "Adding..." : `Add "${typed}" as a new item`}
                   </Button>
                 </div>
               )}
@@ -113,10 +113,10 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
         </Popover>
       </div>
 
-      {!category && <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Pehle category chuno.</p>}
+      {!category && <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Choose a category first.</p>}
       {category && rows.length === 0 && (
         <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-          Abhi koi {meta.single.toLowerCase()} nahi jodi. Upar &quot;{meta.single} jodo&quot; dabao.
+          No {meta.single.toLowerCase()} added yet. Use &quot;Add {meta.single.toLowerCase()}&quot; above.
         </p>
       )}
 
@@ -137,7 +137,7 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
                 variant="ghost"
                 size="icon"
                 className="size-8 shrink-0"
-                aria-label={`${item?.name ?? "Item"} hatao`}
+                aria-label={`Remove ${item?.name ?? "item"}`}
                 onClick={() => onRowsChange(rows.filter((r) => r.key !== row.key))}
               >
                 <X className="size-4" />
@@ -164,7 +164,7 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
 
             <label className="block space-y-1 text-xs text-muted-foreground">
               Note (optional)
-              <Input value={row.note} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { note: e.target.value })} placeholder="jaise: HD + hairstyle included" />
+              <Input value={row.note} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { note: e.target.value })} placeholder="e.g. HD + hairstyle included" />
             </label>
           </div>
         );

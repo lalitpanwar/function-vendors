@@ -72,7 +72,7 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
-      <PageHeader title={vendor.name} description="Vendor ki jaankari badlo." />
+      <PageHeader title={vendor.name} description="Edit this vendor's details." />
       <VendorForm
         mode="edit"
         vendorId={vendor.id}

@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PageSection } from "@/components/shared/PageSection";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/access";
+import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import { requirePagePermission } from "@/lib/rbac";
 import { ROUTES } from "@/lib/routes";
 import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
@@ -29,6 +30,8 @@ export default async function VendorsPage() {
     verified: vendor.verified,
     plan: vendor.plan,
     rates: vendor._count.prices,
+    avatar: cloudinaryUrl(vendor.profilePhoto ?? vendor.photos[0], "avatar"),
+    photoCount: vendor.photos.length + (vendor.profilePhoto ? 1 : 0),
     updated: vendor.updatedAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
     // Same rule as the server: approvers edit anything, others only their own not-yet-live vendors.
     canEdit: canApprove || (vendor.createdById === access.userId && vendor.status !== "APPROVED"),
@@ -37,21 +40,21 @@ export default async function VendorsPage() {
   return (
     <PageSection
       title="Vendors"
-      description={canApprove ? "Sab vendors. Pending wale approve karo." : "Sab vendors. Aap sirf apne pending ya rejected vendor edit kar sakte ho."}
+      description={canApprove ? "All vendors. Review and approve the pending ones." : "All vendors. You can edit only your own pending or rejected vendors."}
     >
       {rows.length === 0 ? (
         <EmptyState
           icon={Store}
-          title="Abhi koi vendor nahi"
-          description="Pehla vendor add karo."
+          title="No vendors yet"
+          description="Add the first vendor."
           action={
             <Button asChild>
-              <Link href={ROUTES.manage.vendorNew}>Vendor add karo</Link>
+              <Link href={ROUTES.manage.vendorNew}>Add vendor</Link>
             </Button>
           }
         />
       ) : (
-        <VendorsTable data={rows} />
+        <VendorsTable data={rows} canApprove={canApprove} canVerify={access.can("VERIFY_VENDORS")} />
       )}
     </PageSection>
   );
