@@ -10,51 +10,126 @@
 import { z } from "zod";
 import type { Category } from "@prisma/client";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; hi?: string };
 
-type Base = { key: string; label: string; required?: boolean; hint?: string };
+/**
+ * hi:   Hindi label for the public page (the dashboard keeps the English label).
+ * tile: priority for the highlight tiles at the top of the public vendor page (1 = shown first).
+ *       Only fields with a value (and booleans that are "yes") are shown there.
+ */
+type Base = { key: string; label: string; hi?: string; tile?: number; required?: boolean; hint?: string };
 
 export type FieldDef =
   | (Base & { type: "text" })
-  | (Base & { type: "number"; min?: number; max?: number; unit?: string })
+  | (Base & { type: "number"; min?: number; max?: number; unit?: string; year?: boolean })
   | (Base & { type: "boolean" })
   | (Base & { type: "select" | "multi"; options: Option[] });
 
+/** opts("Hall|हॉल", "Lawn|लॉन"): English label (dashboard) | Hindi label (public page). */
 const opts = (...labels: string[]): Option[] =>
-  labels.map((label) => ({ value: label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), label }));
+  labels.map((entry) => {
+    const [label, hi] = entry.split("|");
+    return { value: label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), label, ...(hi ? { hi } : {}) };
+  });
 
 export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
   MARRIAGE_HALL: [
-    { key: "capacity", label: "Guest capacity", type: "number", min: 1, max: 20000, unit: "people" },
-    { key: "venueType", label: "Venue", type: "multi", options: opts("Hall", "Lawn", "Farm house") },
-    { key: "hasAC", label: "Air-conditioned", type: "boolean" },
-    { key: "outsideCatering", label: "Outside caterer allowed", type: "boolean" },
-    { key: "outsideDecor", label: "Outside decorator allowed", type: "boolean" },
-    { key: "parking", label: "Parking", type: "boolean" },
-    { key: "rooms", label: "Rooms", type: "number", min: 0, max: 500 },
+    { key: "capacity", label: "Guest capacity", hi: "कितने लोग", tile: 1, type: "number", min: 1, max: 20000, unit: "people" },
+    { key: "venueType", label: "Venue", hi: "वेन्यू", tile: 2, type: "multi", options: opts("Hall|हॉल", "Lawn|लॉन", "Farm house|फार्म हाउस") },
+    { key: "hasAC", label: "Air-conditioned", hi: "AC हॉल", tile: 4, type: "boolean" },
+    { key: "parking", label: "Parking", hi: "पार्किंग की सुविधा", tile: 5, type: "boolean" },
+    { key: "rooms", label: "Rooms", hi: "कमरे", tile: 3, type: "number", min: 0, max: 500 },
+    { key: "outsideCatering", label: "Outside caterer allowed", hi: "बाहर का हलवाई बुला सकते हैं", type: "boolean" },
+    { key: "outsideDecor", label: "Outside decorator allowed", hi: "बाहर का डेकोरेटर बुला सकते हैं", type: "boolean" },
+    { key: "powerBackup", label: "Generator / power backup", hi: "जनरेटर / पावर बैकअप", type: "boolean" },
+    { key: "nonVegAllowed", label: "Non-veg allowed", hi: "नॉन-वेज की इजाज़त", type: "boolean" },
   ],
   TENT_HOUSE: [
-    { key: "maxGuests", label: "Largest tent (guests)", type: "number", min: 1, max: 20000, unit: "people" },
-    { key: "items", label: "Items", type: "multi", options: opts("Chairs", "Shamiyana", "Cooler", "Gadde", "Stage", "Bartan") },
+    { key: "maxGuests", label: "Largest tent (guests)", hi: "कितने लोगों तक का टेंट", tile: 1, type: "number", min: 1, max: 20000, unit: "people" },
+    { key: "items", label: "Items", hi: "सामान", tile: 2, type: "multi", options: opts("Chairs|कुर्सी", "Shamiyana|शामियाना", "Cooler|कूलर", "Gadde|गद्दे", "Stage|स्टेज", "Bartan|बर्तन") },
+    { key: "setupIncluded", label: "Setup and pick-up included", hi: "लगाना-उठाना रेट में शामिल", tile: 3, type: "boolean" },
   ],
   HALWAI: [
-    { key: "foodType", label: "Food type", type: "multi", options: opts("Veg", "Non-veg", "No onion-garlic") },
-    { key: "minPlates", label: "Minimum plates", type: "number", min: 1, max: 100000, unit: "plate" },
+    { key: "foodType", label: "Food type", hi: "खाना", tile: 1, type: "multi", options: opts("Veg|शाकाहारी", "Non-veg|नॉन-वेज", "No onion-garlic|बिना प्याज़-लहसुन") },
+    { key: "minPlates", label: "Minimum plates", hi: "कम से कम प्लेट", tile: 2, type: "number", min: 1, max: 100000, unit: "plate" },
+    { key: "maxPlates", label: "Maximum plates", hi: "ज़्यादा से ज़्यादा प्लेट", tile: 3, type: "number", min: 1, max: 100000, unit: "plate" },
+    { key: "cuisine", label: "Cuisine", hi: "क्या बनाते हैं", type: "multi", options: opts("North Indian|उत्तर भारतीय", "Sweets|मिठाई", "South Indian|साउथ इंडियन", "Chaat|चाट", "Chinese|चाइनीज़") },
+    { key: "liveCounters", label: "Live counters", hi: "लाइव काउंटर", type: "boolean" },
+    { key: "staffIncluded", label: "Waiters and crockery included", hi: "वेटर और बर्तन रेट में शामिल", tile: 4, type: "boolean" },
   ],
   WATER_SUPPLIER: [
-    { key: "types", label: "Supplies", type: "multi", options: opts("Camper 20L", "Tanker", "Bottle") },
-    { key: "minOrder", label: "Minimum order", type: "number", min: 1, max: 100000 },
+    { key: "types", label: "Supplies", hi: "क्या देते हैं", tile: 1, type: "multi", options: opts("Camper 20L|कैम्पर 20L", "Tanker|टैंकर", "Bottle|बोतल") },
+    { key: "minOrder", label: "Minimum order", hi: "कम से कम ऑर्डर", tile: 2, type: "number", min: 1, max: 100000 },
+    { key: "homeDelivery", label: "Delivers to the venue", hi: "वेन्यू तक पहुँचाते हैं", tile: 3, type: "boolean" },
+    { key: "sameDay", label: "Same-day delivery", hi: "उसी दिन डिलीवरी", tile: 4, type: "boolean" },
   ],
   BALLOON_DECORATOR: [
-    { key: "themes", label: "Theme", type: "multi", options: opts("Birthday", "Baby shower", "Anniversary", "Welcome baby") },
+    { key: "themes", label: "Theme", hi: "थीम", tile: 1, type: "multi", options: opts("Birthday|बर्थडे", "Baby shower|बेबी शावर", "Anniversary|एनिवर्सरी", "Welcome baby|वेलकम बेबी", "Stage|स्टेज", "Entry gate|एंट्री गेट", "Car decoration|गाड़ी सजावट") },
+    { key: "setupAtVenue", label: "Sets up at your venue", hi: "आपके वेन्यू पर आकर लगाते हैं", tile: 2, type: "boolean" },
   ],
   PHOOL_WALA: [
-    { key: "work", label: "Work", type: "multi", options: opts("Mandap", "Jaimala", "Gaadi sajana", "Stage", "Puja") },
+    { key: "work", label: "Work", hi: "काम", tile: 1, type: "multi", options: opts("Mandap|मंडप", "Jaimala|जयमाला", "Gaadi sajana|गाड़ी सजावट", "Stage|स्टेज", "Puja|पूजा") },
+    { key: "flowerType", label: "Flowers", hi: "फूल", tile: 2, type: "multi", options: opts("Fresh|ताज़े", "Artificial|आर्टिफिशियल") },
+    { key: "homeDelivery", label: "Delivers to the venue", hi: "वेन्यू तक पहुँचाते हैं", tile: 3, type: "boolean" },
+  ],
+  DJ_BAND_DHOL: [
+    { key: "services", label: "What they play", hi: "क्या बजाते हैं", tile: 1, type: "multi", options: opts("DJ|डीजे", "Band baja|बैंड बाजा", "Dhol|ढोल", "Nagada|नगाड़ा", "Sound system|साउंड सिस्टम", "Stage lights|स्टेज लाइट") },
+    { key: "crew", label: "Team members", hi: "टीम में लोग", tile: 2, type: "number", min: 1, max: 200, unit: "members" },
+    { key: "hoursIncluded", label: "Hours included in the rate", hi: "रेट में कितने घंटे", tile: 3, type: "number", min: 1, max: 24, unit: "hours" },
+    { key: "soundIncluded", label: "Sound system included", hi: "साउंड सिस्टम रेट में शामिल", tile: 4, type: "boolean" },
+  ],
+  LIGHT_DECORATION: [
+    { key: "work", label: "Work", hi: "काम", tile: 1, type: "multi", options: opts("Stage|स्टेज", "Entry gate|एंट्री गेट", "Pandal lighting|पंडाल लाइटिंग", "Fairy lights|फेयरी लाइट", "Flower decoration|फूल सजावट", "Theme decor|थीम डेकोर") },
+    { key: "generator", label: "Generator available", hi: "जनरेटर साथ लाते हैं", tile: 2, type: "boolean" },
+  ],
+  GHODI_BAGGI: [
+    { key: "items", label: "What they provide", hi: "क्या देते हैं", tile: 1, type: "multi", options: opts("Ghodi|घोड़ी", "Baggi|बग्घी", "Band set|बैंड सेट", "Doli|डोली", "Vintage car|विंटेज कार") },
+    { key: "count", label: "Number of ghodi / baggi", hi: "कितनी घोड़ी / बग्घी", tile: 2, type: "number", min: 1, max: 100 },
+  ],
+  JAGRAN_PARTY: [
+    { key: "kinds", label: "Programmes", hi: "कार्यक्रम", tile: 1, type: "multi", options: opts("Jagran|जागरण", "Kirtan|कीर्तन", "Bhajan sandhya|भजन संध्या", "Sai sandhya|साईं संध्या", "Chowki|चौकी") },
+    { key: "members", label: "Team members", hi: "टीम में लोग", tile: 2, type: "number", min: 1, max: 100, unit: "members" },
+    { key: "soundIncluded", label: "Sound system included", hi: "साउंड सिस्टम रेट में शामिल", tile: 3, type: "boolean" },
+  ],
+  PANDIT: [
+    { key: "pujas", label: "Pujas done", hi: "कौन-कौन सी पूजा", tile: 1, type: "multi", options: opts("Vivah|विवाह", "Griha pravesh|गृह प्रवेश", "Satyanarayan katha|सत्यनारायण कथा", "Mundan|मुंडन", "Havan|हवन", "Naamkaran|नामकरण", "Tehrvi|तेहरवीं") },
+    { key: "muhurat", label: "Gives muhurat", hi: "मुहूर्त निकालते हैं", tile: 2, type: "boolean" },
+    { key: "samagri", label: "Puja samagri included", hi: "पूजा सामग्री रेट में शामिल", tile: 3, type: "boolean" },
+    { key: "travel", label: "Comes to your venue", hi: "आपके यहाँ आते हैं", tile: 4, type: "boolean" },
+  ],
+  BARTAN_RENT: [
+    { key: "items", label: "Items on rent", hi: "किराये पर क्या", tile: 1, type: "multi", options: opts("Steel plates|स्टील थाली", "Glasses|गिलास", "Degchi|देगची", "Cooking utensils|खाना बनाने के बर्तन", "Crockery|क्रॉकरी", "Serving items|परोसने का सामान") },
+    { key: "homeDelivery", label: "Delivers and picks up", hi: "वेन्यू तक पहुँचाते हैं", tile: 2, type: "boolean" },
+  ],
+  MEHNDI_ARTIST: [
+    { key: "kinds", label: "Mehndi styles", hi: "मेहंदी के प्रकार", tile: 1, type: "multi", options: opts("Bridal|दुल्हन", "Arabic|अरेबिक", "Rajasthani|राजस्थानी", "Guests|मेहमान", "Karwa Chauth|करवा चौथ") },
+    { key: "homeVisit", label: "Visits your home", hi: "घर आकर लगाते हैं", tile: 2, type: "boolean" },
+    { key: "teamSize", label: "Team size", hi: "टीम में कितने लोग", tile: 3, type: "number", min: 1, max: 100, unit: "members" },
+  ],
+  MAKEUP_ARTIST: [
+    { key: "services", label: "Services", hi: "सर्विस", tile: 1, type: "multi", options: opts("Bridal|दुल्हन", "Party|पार्टी", "HD|HD", "Airbrush|एयरब्रश", "Hairstyle|हेयरस्टाइल", "Saree draping|साड़ी ड्रेपिंग") },
+    { key: "homeVisit", label: "Visits your home", hi: "घर आकर करते हैं", tile: 2, type: "boolean" },
+    { key: "brands", label: "Products / brands used", hi: "कौन से प्रोडक्ट", tile: 3, type: "text" },
+  ],
+  PHOTOGRAPHER: [
+    { key: "services", label: "Services", hi: "सर्विस", tile: 1, type: "multi", options: opts("Photo|फोटो", "Video|वीडियो", "Candid|कैंडिड", "Pre-wedding|प्री-वेडिंग", "Drone|ड्रोन", "Album|एल्बम", "Live streaming|लाइव स्ट्रीमिंग", "Reels|रील्स") },
+    { key: "teamSize", label: "Team size", hi: "टीम में कितने लोग", tile: 2, type: "number", min: 1, max: 50, unit: "members" },
+    { key: "deliveryDays", label: "Delivery time", hi: "फोटो कितने दिन में", tile: 3, type: "number", min: 1, max: 180, unit: "days" },
+  ],
+  CARD_PRINTING: [
+    { key: "types", label: "What they print", hi: "क्या छापते हैं", tile: 1, type: "multi", options: opts("Wedding card|शादी का कार्ड", "Digital invite|डिजिटल इनवाइट", "Sagai card|सगाई कार्ड", "Birthday card|बर्थडे कार्ड", "Visiting card|विज़िटिंग कार्ड", "Banner / flex|बैनर / फ्लेक्स") },
+    { key: "minQty", label: "Minimum quantity", hi: "कम से कम कितने कार्ड", tile: 2, type: "number", min: 1, max: 100000 },
+    { key: "deliveryDays", label: "Delivery time", hi: "कितने दिन में", tile: 3, type: "number", min: 1, max: 90, unit: "days" },
+    { key: "designIncluded", label: "Design included", hi: "डिज़ाइन रेट में शामिल", tile: 4, type: "boolean" },
   ],
 };
 
+/** Asked for every category: customers trust a vendor who has been around. Shown as "2015 से · 11 साल". */
+const commonFields: FieldDef[] = [{ key: "since", label: "Working since (year)", hi: "कब से", hint: "The year the business started, e.g. 2015", tile: 2, type: "number", min: 1950, max: 2100, year: true }];
+
 export function getCategoryFields(category: Category | "" | undefined): FieldDef[] {
-  return (category && categoryFields[category]) || [];
+  if (!category) return [];
+  return [...(categoryFields[category] ?? []), ...commonFields];
 }
 
 const emptyToUndefined = (value: unknown) =>

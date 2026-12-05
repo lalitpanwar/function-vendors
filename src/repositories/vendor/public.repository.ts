@@ -18,6 +18,7 @@ const cardSelect = {
   functions: true,
   photos: true,
   profilePhoto: true,
+  details: true,
   prices: {
     select: { min: true, max: true, unit: true, catalogItem: { select: { name: true, kind: true } } },
     orderBy: { catalogItem: { sortOrder: "asc" } },
@@ -32,6 +33,16 @@ export async function listLiveVendors(where: { category?: Category; area?: Area 
     select: cardSelect,
     // FEATURED first, then verified, then most recently updated.
     orderBy: [{ plan: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
+  });
+}
+
+/** Vendors for the home page: featured first, then verified, then newest. */
+export async function listFeaturedVendors(take = 12) {
+  return prisma.vendor.findMany({
+    where: live,
+    select: cardSelect,
+    orderBy: [{ plan: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
+    take,
   });
 }
 
@@ -72,4 +83,9 @@ export async function listLivePairs() {
 
 export async function listLiveVendorSlugs() {
   return prisma.vendor.findMany({ where: live, select: { slug: true, updatedAt: true } });
+}
+
+/** Phone numbers of a live vendor. Only read when a visitor taps Call / WhatsApp, so they are not in the page HTML. */
+export async function findLiveVendorContact(slug: string) {
+  return prisma.vendor.findFirst({ where: { slug, ...live }, select: { name: true, phone: true, whatsapp: true } });
 }

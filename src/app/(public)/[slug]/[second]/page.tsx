@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { VendorCard } from "@/components/public/VendorCard";
+import { PageHero } from "@/components/public/ui";
+import { VendorGrid } from "@/components/public/VendorTile";
 import { areaFromSlug, areaPath, categoryFromSlug, categoryPath, listingPath, rupees } from "@/lib/public-urls";
 import { summarizeRates } from "@/lib/rate-summary";
 import { breadcrumbSchema, faqSchema } from "@/lib/schema";
@@ -79,8 +82,10 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       : []),
   ];
 
+  const Icon = CATEGORY_ICONS[category];
+
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
+    <main>
       <JsonLd
         data={breadcrumbSchema([
           { name: "होम", path: "/" },
@@ -90,68 +95,72 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       />
       {faq.length > 0 && <JsonLd data={faqSchema(faq)} />}
 
-      <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/" className="hover:underline">होम</Link> / <Link href={categoryPath(category)} className="hover:underline">{categoryName}</Link> / {areaName}
-      </nav>
-
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-          {areaName} में {categoryName}
-        </h1>
-        <p className="text-muted-foreground">
-          {vendors.length > 0
+      <PageHero
+        crumbs={[{ label: "होम", href: "/" }, { label: categoryName, href: categoryPath(category) }, { label: areaName }]}
+        icon={
+          <span className="hidden size-16 shrink-0 items-center justify-center rounded-lg bg-primary text-white sm:flex">
+            <Icon className="size-8" />
+          </span>
+        }
+        title={`${areaName} में ${categoryName}`}
+        subtitle={
+          vendors.length > 0
             ? `${areaName} और आसपास के ${vendors.length} ${categoryName} वेंडर। रेट देखें और सीधे कॉल या WhatsApp करें।`
-            : `${areaName} में ${categoryName} के वेंडर जल्द जुड़ेंगे।`}
-        </p>
-      </header>
+            : `${areaName} में ${categoryName} के वेंडर जल्द जुड़ेंगे।`
+        }
+      />
 
-      {rates.length > 0 && (
-        <section className="rounded-2xl border bg-muted/30 p-4">
-          <h2 className="mb-2 text-sm font-semibold">{areaName} में रेट का अंदाज़ा</h2>
-          <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-            {rates.map((rate) => (
-              <li key={`${rate.name}-${rate.unit}`} className="flex justify-between gap-3">
-                <span className="text-muted-foreground">{rate.name}</span>
-                <span className="font-medium">
-                  {rupees(rate.min)}
-                  {rate.max > rate.min ? ` - ${rupees(rate.max)}` : ""} · {rate.unit}
-                </span>
-              </li>
+      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+        {rates.length > 0 && (
+          <section className="rounded-lg border bg-[#f4f5f7] p-5">
+            <h2 className="mb-3 font-display text-lg font-bold text-ink">{areaName} में रेट का अंदाज़ा</h2>
+            <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+              {rates.map((rate) => (
+                <li key={`${rate.name}-${rate.unit}`} className="flex justify-between gap-3 border-b border-[#e4e6eb] pb-2">
+                  <span className="text-muted-foreground">{rate.name}</span>
+                  <span className="font-semibold text-ink">
+                    {rupees(rate.min)}
+                    {rate.max > rate.min ? ` - ${rupees(rate.max)}` : ""} · {rate.unit}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {vendors.length > 0 ? (
+          <section aria-label="वेंडर">
+            <VendorGrid>
+              {vendors.map((vendor) => (
+                <VendorCard key={vendor.id} vendor={vendor} />
+              ))}
+            </VendorGrid>
+          </section>
+        ) : (
+          <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+            अभी इस इलाके में कोई वेंडर नहीं जुड़ा।{" "}
+            <Link href={categoryPath(category)} className="text-primary underline">
+              दूसरे इलाके देखें
+            </Link>
+          </p>
+        )}
+
+        {faq.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-extrabold text-ink">अक्सर पूछे जाने वाले सवाल</h2>
+            {faq.map((item) => (
+              <div key={item.question} className="rounded-lg border bg-white p-4">
+                <h3 className="font-semibold text-ink">{item.question}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{item.answer}</p>
+              </div>
             ))}
-          </ul>
-        </section>
-      )}
+          </section>
+        )}
 
-      {vendors.length > 0 ? (
-        <section className="grid gap-4 sm:grid-cols-2" aria-label="वेंडर">
-          {vendors.map((vendor) => (
-            <VendorCard key={vendor.id} vendor={vendor} />
-          ))}
-        </section>
-      ) : (
-        <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
-          अभी इस इलाके में कोई वेंडर नहीं जुड़ा।{" "}
-          <Link href={categoryPath(category)} className="underline">
-            दूसरे इलाके देखें
-          </Link>
+        <p className="text-sm text-muted-foreground">
+          <Link href={areaPath(area)} className="text-primary underline">{areaName} के सभी वेंडर</Link>
         </p>
-      )}
-
-      {faq.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-heading text-lg font-semibold">अक्सर पूछे जाने वाले सवाल</h2>
-          {faq.map((item) => (
-            <div key={item.question} className="rounded-xl border p-4">
-              <h3 className="font-medium">{item.question}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{item.answer}</p>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <p className="text-sm text-muted-foreground">
-        <Link href={areaPath(area)} className="underline">{areaName} के सभी वेंडर</Link>
-      </p>
+      </div>
     </main>
   );
 }

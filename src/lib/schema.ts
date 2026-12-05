@@ -32,7 +32,6 @@ export function faqSchema(items: { question: string; answer: string }[]) {
 export function localBusinessSchema(vendor: {
   name: string;
   path: string;
-  phone: string;
   description?: string | null;
   address?: string | null;
   areaName: string;
@@ -44,7 +43,6 @@ export function localBusinessSchema(vendor: {
     "@type": "LocalBusiness",
     name: vendor.name,
     url: `${SITE_URL}${vendor.path}`,
-    telephone: `+91${vendor.phone}`,
     ...(vendor.description && { description: vendor.description }),
     ...(vendor.priceRange && { priceRange: vendor.priceRange }),
     ...(vendor.images?.length ? { image: vendor.images } : {}),

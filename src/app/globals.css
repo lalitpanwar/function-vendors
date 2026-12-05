@@ -7,7 +7,7 @@
    variant itself, not just the CSS-variable palette below, since several
    shadcn primitives (Input, Button's outline variant, etc.) use literal
    dark: utility classes rather than the --background/--foreground vars. */
-@custom-variant dark (&:is(.dark *):not(.force-light, .force-light *, .theme-marketplace, .theme-marketplace *));
+@custom-variant dark (&:is(.dark *):not(.force-light, .force-light *, .theme-marketplace, .theme-marketplace *, .public-site, .public-site *));
 
 @theme inline {
   --color-background: var(--background);
@@ -311,4 +311,37 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
+
+/* Public site: the ONLY place its page colour, light palette and text colour are set.
+   Light-only (no theme toggle, excluded from the dark: variant above). Nothing else on the public
+   pages paints the page background; body is matched below only so overscroll/rubber-band shows the
+   same colour instead of the dark theme's. */
+.public-site {
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--body-text);
+  --body-text: #374151;
+  --ink: #1c1f26;
+  --background: #e9ecf2;
+  --foreground: #1c1f26;
+  --card: #ffffff;
+  --card-foreground: var(--body-text);
+  --popover: #ffffff;
+  --popover-foreground: var(--body-text);
+  --primary: #1c1f26;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f7;
+  --secondary-foreground: #14202e;
+  --muted: #eef2f7;
+  --muted-foreground: #5f6b7a;
+  --accent: #eff0f3;
+  --accent-foreground: #1c1f26;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e0e6ed;
+  --input: #c5ced9;
+  --ring: #6b7280;
+}
+body:has(.public-site) {
+  background-color: #e9ecf2;
 }

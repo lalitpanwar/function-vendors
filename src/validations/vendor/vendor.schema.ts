@@ -65,7 +65,7 @@ export const vendorInputSchema = z.object({
   address: optionalText(300),
   serviceArea: z.array(z.enum(AREAS)).default([]),
   functions: z.array(z.enum(FUNCTIONS)).default([]),
-  description: optionalText(1000),
+  description: optionalText(5000),
   source: optionalText(120),
   details: z.record(z.string(), z.unknown()).default({}),
   prices: z

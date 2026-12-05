@@ -341,16 +341,17 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
             <div className="space-y-1.5">
               <Label htmlFor="description">About the vendor (optional)</Label>
+              <p className="text-xs text-muted-foreground">Shown on the vendor page and read by Google, so a longer write-up helps (150 to 400 words is good). Use blank lines to make paragraphs. Mention the areas served, the services, years in business and what makes them different.</p>
               <Textarea
                 id="description"
-                rows={8}
-                maxLength={1000}
+                rows={14}
+                maxLength={5000}
                 value={form.description}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)}
                 placeholder="Write a few lines customers will read: what the vendor does best, years in business, anything special (free delivery, late-night booking...)"
-                className="min-h-44 resize-y leading-relaxed"
+                className="min-h-72 resize-y leading-relaxed"
               />
-              <p className="text-right text-xs tabular-nums text-muted-foreground">{form.description.length}/1000</p>
+              <p className="text-right text-xs tabular-nums text-muted-foreground">{form.description.length}/5000</p>
               <FieldError message={errors.description} />
             </div>
           </Section>

@@ -1,38 +1,47 @@
 import Link from "next/link";
+import { Store } from "lucide-react";
 
+import { areaPath, categoryPath } from "@/lib/public-urls";
 import { ROUTES } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/seo";
-import { AREA_META, AREAS, CATEGORY_META } from "@/lib/taxonomy";
-import { areaPath, categoryPath } from "@/lib/public-urls";
+import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
 
-const topCategories = ["MARRIAGE_HALL", "TENT_HOUSE", "HALWAI", "DJ_BAND_DHOL", "PHOTOGRAPHER", "PHOOL_WALA"] as const;
+const categories = CATEGORIES.filter((category) => category !== "OTHER");
+const areas = AREAS.filter((area) => area !== "OTHER");
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t bg-muted/30">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 text-sm sm:grid-cols-3">
-        <div className="space-y-2">
-          <p className="font-heading text-base font-semibold">{SITE_NAME}</p>
-          <p className="text-muted-foreground">घूकना, नंदग्राम, सिहानी और आसपास के शादी, सगाई, जागरण और हर फंक्शन के वेंडर, रेट और फोन नंबर के साथ।</p>
+    <footer className="bg-[#1c1f26] text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-[1.3fr_2fr_1fr]">
+        <div className="space-y-3">
+          <p className="flex items-center gap-2 font-display text-xl font-extrabold">
+            <span className="flex size-8 items-center justify-center rounded-md bg-[#1565c0] text-white">
+              <Store className="size-4" />
+            </span>
+            {SITE_NAME}
+          </p>
+          <p className="max-w-xs text-white/70">घूकना, नंदग्राम, सिहानी और आसपास के शादी, सगाई, जागरण और हर फंक्शन के वेंडर, रेट और फोन नंबर के साथ।</p>
         </div>
-        <div className="space-y-2">
-          <p className="font-medium">कैटेगरी</p>
-          <ul className="space-y-1 text-muted-foreground">
-            {topCategories.map((category) => (
+
+        <div className="space-y-3">
+          <p className="font-semibold">कैटेगरी</p>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-white/70">
+            {categories.map((category) => (
               <li key={category}>
-                <Link href={categoryPath(category)} className="hover:text-foreground hover:underline">
+                <Link href={categoryPath(category)} className="hover:text-white hover:underline">
                   {CATEGORY_META[category].hi}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        <div className="space-y-2">
-          <p className="font-medium">इलाके</p>
-          <ul className="space-y-1 text-muted-foreground">
-            {AREAS.filter((area) => area !== "OTHER").map((area) => (
+
+        <div className="space-y-3">
+          <p className="font-semibold">इलाके</p>
+          <ul className="space-y-2 text-white/70">
+            {areas.map((area) => (
               <li key={area}>
-                <Link href={areaPath(area)} className="hover:text-foreground hover:underline">
+                <Link href={areaPath(area)} className="hover:text-white hover:underline">
                   {AREA_META[area].hi}
                 </Link>
               </li>
@@ -40,7 +49,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t py-3 text-center text-xs text-muted-foreground">
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/70">
         © {new Date().getFullYear()} {SITE_NAME} ·{" "}
         <Link href={ROUTES.auth.loginOffice} className="hover:underline">
           Staff login

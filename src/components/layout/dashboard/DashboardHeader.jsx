@@ -52,7 +52,7 @@ export function DashboardHeader({ area, user, permissions = [] }) {
 
         <Button
           variant="outline"
-          className="relative h-10 w-10 bg-background p-0 font-normal sm:w-80 sm:justify-start sm:px-3 sm:py-2"
+          className="relative h-10 w-10 rounded-full bg-[#f1f4f9] p-0 font-normal shadow-sm sm:w-96 sm:justify-start sm:px-4 sm:py-2"
             onClick={() => document.dispatchEvent(new CustomEvent("open-command-menu"))}
           >
             <Search className="size-4 shrink-0" />

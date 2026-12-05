@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { VendorCard } from "@/components/public/VendorCard";
+import { PageHero } from "@/components/public/ui";
+import { VendorGrid } from "@/components/public/VendorTile";
 import { categoryFromSlug, categoryPath, listingPath } from "@/lib/public-urls";
 import { breadcrumbSchema } from "@/lib/schema";
 import { SITE_NAME } from "@/lib/seo";
@@ -37,38 +40,38 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
 
   const [vendors, byArea] = await Promise.all([listLiveVendors({ category }), countLiveByAreaInCategory(category)]);
 
+  const Icon = CATEGORY_ICONS[category];
+
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbSchema([{ name: "होम", path: "/" }, { name, path: categoryPath(category) }])} />
-
-      <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/" className="hover:underline">होम</Link> / {name}
-      </nav>
-
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
-        <p className="text-muted-foreground">
-          {vendors.length > 0 ? `${vendors.length} वेंडर। अपना इलाका चुनें या नीचे सब देखें।` : "इस कैटेगरी के वेंडर जल्द जुड़ेंगे।"}
-        </p>
-      </header>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">इलाके के हिसाब से</h2>
-        <div className="flex flex-wrap gap-2">
+      <PageHero
+        crumbs={[{ label: "होम", href: "/" }, { label: name }]}
+        icon={
+          <span className="hidden size-16 shrink-0 items-center justify-center rounded-lg bg-primary text-white sm:flex">
+            <Icon className="size-8" />
+          </span>
+        }
+        title={name}
+        subtitle={vendors.length > 0 ? `${vendors.length} वेंडर। अपना इलाका चुनें या नीचे सब देखें।` : "इस कैटेगरी के वेंडर जल्द जुड़ेंगे।"}
+      >
+        <div className="flex flex-wrap gap-2 pt-1">
           {AREAS.filter((area) => area !== "OTHER").map((area) => (
-            <Link key={area} href={listingPath(area, category)} className="rounded-full border bg-card px-4 py-2 text-sm font-medium hover:border-logo hover:bg-logo/5">
+            <Link key={area} href={listingPath(area, category)} className="rounded-full border border-[#d5d9e0] bg-white px-4 py-1.5 text-sm font-medium text-[#374151] transition-colors hover:border-primary hover:text-primary">
               {AREA_META[area].hi}
               <span className="ml-1.5 text-xs font-normal text-muted-foreground">{byArea.get(area) ?? 0}</span>
             </Link>
           ))}
         </div>
-      </section>
+      </PageHero>
 
       {vendors.length > 0 && (
-        <section className="grid gap-4 sm:grid-cols-2" aria-label="वेंडर">
-          {vendors.map((vendor) => (
-            <VendorCard key={vendor.id} vendor={vendor} />
-          ))}
+        <section className="mx-auto max-w-6xl px-4 py-10" aria-label="वेंडर">
+          <VendorGrid>
+            {vendors.map((vendor) => (
+              <VendorCard key={vendor.id} vendor={vendor} />
+            ))}
+          </VendorGrid>
         </section>
       )}
     </main>
