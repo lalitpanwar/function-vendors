@@ -18,15 +18,19 @@ export function ChoiceTiles<V extends string>({
   value,
   onChange,
   single = false,
+  locked = [],
   className,
 }: {
   options: TileOption<V>[];
   value: V[];
   onChange: (next: V[]) => void;
   single?: boolean;
+  /** Always selected and cannot be switched off (shown with a small note). */
+  locked?: V[];
   className?: string;
 }) {
   const toggle = (option: V) => {
+    if (locked.includes(option)) return;
     if (single) return onChange(value.includes(option) ? [] : [option]);
     onChange(value.includes(option) ? value.filter((v) => v !== option) : [...value, option]);
   };
@@ -34,7 +38,8 @@ export function ChoiceTiles<V extends string>({
   return (
     <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", className)} role={single ? "radiogroup" : "group"}>
       {options.map((option) => {
-        const selected = value.includes(option.value);
+        const isLocked = locked.includes(option.value);
+        const selected = value.includes(option.value) || isLocked;
         const Icon = option.icon;
         return (
           <button
@@ -44,6 +49,7 @@ export function ChoiceTiles<V extends string>({
             aria-checked={single ? selected : undefined}
             aria-pressed={single ? undefined : selected}
             onClick={() => toggle(option.value)}
+            aria-disabled={isLocked || undefined}
             className={cn(
               "relative flex items-center gap-3 rounded-xl border bg-card p-3 text-left transition-all",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
@@ -58,6 +64,7 @@ export function ChoiceTiles<V extends string>({
             <span className="min-w-0 flex-1">
               <span className={cn("block truncate text-sm font-medium", selected && "text-emerald-700 dark:text-emerald-400")}>{option.label}</span>
               {option.hint && <span className="block truncate text-xs text-muted-foreground">{option.hint}</span>}
+              {isLocked && <span className="block truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">Shop area</span>}
             </span>
             {selected && (
               <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-emerald-600 text-white">

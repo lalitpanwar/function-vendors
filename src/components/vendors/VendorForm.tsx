@@ -127,6 +127,26 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   const errorRef = useRef<HTMLDivElement>(null);
   const addAnother = useRef(false);
 
+  // Areas the person ticked themselves (kept when the shop area changes), as opposed to the shop area itself.
+  const manualAreas = useRef(new Set<Area>(initial?.serviceArea ?? []));
+
+  function changeShopArea(next: Area | "") {
+    setForm((prev) => {
+      let served = prev.serviceArea;
+      // The old shop area only stays if it was ticked on purpose.
+      if (prev.area && !manualAreas.current.has(prev.area)) served = served.filter((a) => a !== prev.area);
+      if (next && !served.includes(next)) served = [...served, next];
+      return { ...prev, area: next, serviceArea: served };
+    });
+    if (errors.area) setErrors(({ area: _removed, ...rest }) => rest);
+  }
+
+  function changeServedAreas(next: Area[]) {
+    const extras = next.filter((a) => a !== form.area);
+    manualAreas.current = new Set(extras);
+    set("serviceArea", form.area ? [form.area, ...extras.filter((a) => a !== form.area)] : extras);
+  }
+
   const set = <K extends keyof VendorFormState>(key: K, value: VendorFormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) setErrors(({ [key]: _removed, ...rest }) => rest);
@@ -160,7 +180,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
       whatsapp: form.sameWhatsapp ? form.phone : form.whatsapp,
       area: form.area,
       address: form.address,
-      serviceArea: form.serviceArea,
+      serviceArea: form.area ? [...new Set([form.area, ...form.serviceArea])] : form.serviceArea,
       functions: form.functions,
       description: form.description,
       source: form.source,
@@ -192,7 +212,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           return;
         }
         if (mode === "create" && another) {
-          setForm({ ...emptyVendorForm, status: canApprove ? "APPROVED" : "PENDING", category: form.category, area: form.area });
+          manualAreas.current = new Set();
+          setForm({ ...emptyVendorForm, status: canApprove ? "APPROVED" : "PENDING", category: form.category, area: form.area, serviceArea: form.area ? [form.area] : [] });
           setPreviews({});
           setDraftId(newDraftId());
           setErrors({});
@@ -344,7 +365,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               <Label>
                 Which area is the shop / office in <span className="text-destructive">*</span>
               </Label>
-              <ChoiceTiles single options={areaOptions.map((o) => ({ ...o, icon: MapPin }))} value={form.area ? [form.area] : []} onChange={(next) => set("area", next[0] ?? "")} className="lg:grid-cols-3" />
+              <ChoiceTiles single options={areaOptions.map((o) => ({ ...o, icon: MapPin }))} value={form.area ? [form.area] : []} onChange={(next) => changeShopArea((next[0] as Area | undefined) ?? "")} className="lg:grid-cols-3" />
               <FieldError message={errors.area} />
             </div>
 
@@ -357,18 +378,11 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label>Areas they serve</Label>
-                <div className="flex gap-1">
-                  {form.area && !form.serviceArea.includes(form.area) && (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => set("serviceArea", [...form.serviceArea, form.area as Area])}>
-                      + Same as shop area
-                    </Button>
-                  )}
-                  <Button type="button" variant="ghost" size="sm" onClick={() => set("serviceArea", form.serviceArea.length === AREAS.length ? [] : [...AREAS])}>
-                    {form.serviceArea.length === AREAS.length ? "Clear" : "Select all"}
-                  </Button>
-                </div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => changeServedAreas(form.serviceArea.length === AREAS.length ? [] : [...AREAS])}>
+                  {form.serviceArea.length === AREAS.length ? "Clear" : "Select all"}
+                </Button>
               </div>
-              <ChoiceTiles options={areaOptions} value={form.serviceArea} onChange={(next) => set("serviceArea", next)} className="lg:grid-cols-3" />
+              <ChoiceTiles options={areaOptions} value={form.serviceArea} locked={form.area ? [form.area] : []} onChange={changeServedAreas} className="lg:grid-cols-3" />
             </div>
           </Section>
 
