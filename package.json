@@ -53,11 +53,15 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.5",
     "prisma": "^7.8.0",
     "shadcn": "^4.12.0",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3"
   },
   "description": "Hindi-first local directory of function vendors (marriage hall, tent house, halwai, DJ...) in Ghaziabad.",
   "main": "index.js",

@@ -1,0 +1,26 @@
+// Loose types for a plain-JS component, so TypeScript files can import it.
+import type { ComponentType } from "react";
+export declare const Sidebar: ComponentType<any> & ((props: any) => any);
+export declare const SidebarContent: ComponentType<any> & ((props: any) => any);
+export declare const SidebarFooter: ComponentType<any> & ((props: any) => any);
+export declare const SidebarGroup: ComponentType<any> & ((props: any) => any);
+export declare const SidebarGroupAction: ComponentType<any> & ((props: any) => any);
+export declare const SidebarGroupContent: ComponentType<any> & ((props: any) => any);
+export declare const SidebarGroupLabel: ComponentType<any> & ((props: any) => any);
+export declare const SidebarHeader: ComponentType<any> & ((props: any) => any);
+export declare const SidebarInput: ComponentType<any> & ((props: any) => any);
+export declare const SidebarInset: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenu: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuAction: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuBadge: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuButton: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuItem: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuSkeleton: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuSub: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuSubButton: ComponentType<any> & ((props: any) => any);
+export declare const SidebarMenuSubItem: ComponentType<any> & ((props: any) => any);
+export declare const SidebarProvider: ComponentType<any> & ((props: any) => any);
+export declare const SidebarRail: ComponentType<any> & ((props: any) => any);
+export declare const SidebarSeparator: ComponentType<any> & ((props: any) => any);
+export declare const SidebarTrigger: ComponentType<any> & ((props: any) => any);
+export declare const useSidebar: ComponentType<any> & ((props: any) => any);

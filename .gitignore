@@ -48,3 +48,6 @@ next-env.d.ts
 *.log
 *.err
 !.env.example
+
+# Private setup notes (account details)
+/docs/NEON_SETUP.md

@@ -31,5 +31,8 @@ export const ROUTES = {
     userDetail: (id) => `/dashboard/manage/users/${id}`,
     userCreate: "/dashboard/manage/users/create",
     roles: "/dashboard/manage/roles",
+    vendors: "/dashboard/manage/vendors",
+    vendorNew: "/dashboard/manage/vendors/new",
+    vendorDetail: (id) => `/dashboard/manage/vendors/${id}`,
   },
 };
