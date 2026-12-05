@@ -11,7 +11,8 @@
     "ship": "node scripts/ship.mjs",
     "db:prod-setup": "node scripts/setup-production-db.mjs",
     "check:case": "node scripts/check-import-case.mjs",
-    "mail:test": "node --env-file=.env scripts/send-test-mail.mjs"
+    "mail:test": "node --env-file=.env scripts/send-test-mail.mjs",
+    "db:clear-demo": "node --env-file=.env prisma/seeds/clear-demo-vendors.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
