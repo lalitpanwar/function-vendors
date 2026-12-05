@@ -474,68 +474,58 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 border-t bg-card px-4 py-3 sm:-mx-6 sm:px-6">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
-          {mode === "edit" ? (
-            <>
-              <div>
-                {step < LAST && (
+      <div className="mx-auto max-w-4xl rounded-xl border bg-card p-3 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            {step > 0 ? (
+              <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
+                <ArrowLeft className="size-4" /> Back
+              </Button>
+            ) : (
+              <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
+                Cancel
+              </Button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {mode === "edit" ? (
+              step < LAST ? (
+                <>
                   <Button type="button" variant="outline" disabled={pending} onClick={() => submit(false)}>
                     <Save className="size-4" /> Save &amp; close
                   </Button>
-                )}
-              </div>
-              <div className="flex gap-2">
-                {step > 0 && (
-                  <Button type="button" variant="ghost" disabled={pending} onClick={() => setStep(step - 1)}>
-                    <ArrowLeft className="size-4" /> Back
-                  </Button>
-                )}
-                {step < LAST ? (
                   <Button type="button" disabled={pending} onClick={goNext}>
-                    {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {pending && <Loader2 className="size-4 animate-spin" />}
                     Next <ArrowRight className="size-4" />
                   </Button>
-                ) : (
-                  <Button type="submit" disabled={pending}>
-                    {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                    Save &amp; close
-                  </Button>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex gap-2">
-                {step > 0 ? (
-                  <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
-                    <ArrowLeft className="size-4" /> Back
-                  </Button>
-                ) : (
-                  <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
-                    Cancel
-                  </Button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
+                </>
+              ) : (
+                <Button type="submit" disabled={pending}>
+                  {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+                  Save &amp; close
+                </Button>
+              )
+            ) : (
+              <>
                 {step === LAST && (
                   <Button type="button" variant="outline" disabled={pending} onClick={() => submit(true)}>
                     Save and add another
                   </Button>
                 )}
-                {step < LAST ? (
-                  <Button type="submit" disabled={pending}>
-                    Next <ArrowRight className="size-4" />
-                  </Button>
-                ) : (
-                  <Button type="submit" disabled={pending}>
-                    {pending && <Loader2 className="size-4 animate-spin" />}
-                    Save vendor
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
+                <Button type="submit" disabled={pending}>
+                  {pending && <Loader2 className="size-4 animate-spin" />}
+                  {step < LAST ? (
+                    <>
+                      Next <ArrowRight className="size-4" />
+                    </>
+                  ) : (
+                    "Save vendor"
+                  )}
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </form>
