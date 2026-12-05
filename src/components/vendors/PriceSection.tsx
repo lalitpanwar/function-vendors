@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { Category, PriceKind } from "@prisma/client";
-import { Check, MessageSquarePlus, Plus, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, MessageSquarePlus, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { proposeCatalogItemAction } from "@/actions/vendor/vendor.actions";
@@ -12,7 +12,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { PRICE_KIND_META } from "@/lib/taxonomy";
+import { COMMON_UNITS, PRICE_KIND_META } from "@/lib/taxonomy";
 import type { CatalogOption, FormErrors, PriceRowState } from "./types";
 
 type Props = {
@@ -27,7 +27,40 @@ type Props = {
   onCatalogAdd: (item: CatalogOption) => void;
 };
 
-const COLS = "md:grid-cols-[minmax(0,1fr)_7rem_7rem_9.5rem_2.25rem]";
+const COLS = "md:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_11rem_4.75rem]";
+
+/** Free-text unit with a dropdown of common ones; the arrow is its own button so it never hides behind the text. */
+function UnitField({ value, onChange, invalid }: { value: string; onChange: (next: string) => void; invalid: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex">
+      <Input aria-label="Unit" placeholder="per function" value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} aria-invalid={invalid} className="h-9 min-w-0 rounded-r-none" />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="outline" size="icon" className="size-9 shrink-0 rounded-l-none border-l-0" aria-label="Pick a unit">
+            <ChevronDown className="size-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-48 p-1">
+          {COMMON_UNITS.map((unit) => (
+            <button
+              key={unit}
+              type="button"
+              className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+              onClick={() => {
+                onChange(unit);
+                setOpen(false);
+              }}
+            >
+              {unit}
+              {value === unit && <Check className="size-3.5" />}
+            </button>
+          ))}
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
 
 function RateRow({
   row,
@@ -53,7 +86,7 @@ function RateRow({
         </div>
         <Input aria-label="Min rate" type="number" inputMode="numeric" min={0} placeholder="Min ₹" value={row.min} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ min: e.target.value })} aria-invalid={invalid("min")} className="h-9" />
         <Input aria-label="Max rate" type="number" inputMode="numeric" min={0} placeholder="Max ₹" value={row.max} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ max: e.target.value })} aria-invalid={invalid("max")} className="h-9" />
-        <Input aria-label="Unit" list="price-units" placeholder="per function" value={row.unit} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ unit: e.target.value })} aria-invalid={invalid("unit")} className="h-9" />
+        <UnitField value={row.unit} onChange={(unit) => onChange({ unit })} invalid={invalid("unit")} />
         <div className="flex justify-end gap-0.5">
           <Button type="button" variant="ghost" size="icon" className="size-8" aria-label="Add a note" title="Add a note" onClick={() => setNoteOpen((v) => !v)}>
             <MessageSquarePlus className={cn("size-4", row.note && "text-primary")} />

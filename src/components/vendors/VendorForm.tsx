@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Category } from "@prisma/client";
-import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
+import type { Area, Category, FunctionType } from "@prisma/client";
+import { ArrowLeft, ArrowRight, Cake, Check, Flower2, Gem, Heart, House, MapPin, Music, Scissors, Utensils, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -23,6 +23,8 @@ import { getCategoryFields } from "@/lib/vendor-fields";
 import { CategoryDetails } from "./CategoryDetails";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ChoiceTiles } from "./ChoiceTiles";
+import { PhoneField } from "./PhoneField";
 import { PhotoSection } from "./PhotoSection";
 import { PriceSection } from "./PriceSection";
 import { ToggleChips } from "./ToggleChips";
@@ -43,7 +45,17 @@ type Props = {
 };
 
 const areaOptions = AREAS.map((value) => ({ value, label: AREA_META[value].label }));
-const functionOptions = FUNCTIONS.map((value) => ({ value, label: FUNCTION_META[value].label }));
+const FUNCTION_ICONS = {
+  SHAADI: Heart,
+  SAGAI: Gem,
+  MUNDAN: Scissors,
+  JAGRAN: Music,
+  BHANDARA: Utensils,
+  TEHRVI: Flower2,
+  BIRTHDAY: Cake,
+  GRIHA_PRAVESH: House,
+} satisfies Record<FunctionType, unknown>;
+const functionOptions = FUNCTIONS.map((value) => ({ value, label: FUNCTION_META[value].label, hint: FUNCTION_META[value].hi, icon: FUNCTION_ICONS[value] }));
 
 function Section({ title, description, children }: { step?: number; title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -317,22 +329,14 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
           <div className={step === 1 ? "space-y-6" : "hidden"}>
           <Section step={2} title="Phone and location" description="Customers will call or WhatsApp this number.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="phone">
-                  Mobile number <span className="text-destructive">*</span>
-                </Label>
-                <Input id="phone" type="tel" inputMode="numeric" value={form.phone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("phone", e.target.value)} placeholder="10-digit number" autoComplete="off" aria-invalid={Boolean(errors.phone)} />
-                <FieldError message={errors.phone} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="whatsapp">WhatsApp number</Label>
-                <Input id="whatsapp" type="tel" inputMode="numeric" value={form.sameWhatsapp ? form.phone : form.whatsapp} disabled={form.sameWhatsapp} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("whatsapp", e.target.value)} aria-invalid={Boolean(errors.whatsapp)} />
-                <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Checkbox checked={form.sameWhatsapp} onCheckedChange={(checked: boolean) => set("sameWhatsapp", checked === true)} />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <PhoneField id="phone" label="Mobile number" required value={form.phone} onChange={(v) => set("phone", v)} error={errors.phone} test="call" />
+              <div className="space-y-2">
+                <PhoneField id="whatsapp" label="WhatsApp number" value={form.sameWhatsapp ? form.phone : form.whatsapp} disabled={form.sameWhatsapp} onChange={(v) => set("whatsapp", v)} error={errors.whatsapp} test="whatsapp" />
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                  <Switch checked={form.sameWhatsapp} onCheckedChange={(checked: boolean) => set("sameWhatsapp", checked)} />
                   WhatsApp is the same number
                 </label>
-                <FieldError message={errors.whatsapp} />
               </div>
             </div>
 
@@ -340,7 +344,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               <Label>
                 Which area is the shop / office in <span className="text-destructive">*</span>
               </Label>
-              <ToggleChips single options={areaOptions} value={form.area ? [form.area] : []} onChange={(next) => set("area", next[0] ?? "")} />
+              <ChoiceTiles single options={areaOptions.map((o) => ({ ...o, icon: MapPin }))} value={form.area ? [form.area] : []} onChange={(next) => set("area", next[0] ?? "")} className="lg:grid-cols-3" />
               <FieldError message={errors.area} />
             </div>
 
@@ -351,8 +355,20 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             </div>
 
             <div className="space-y-2">
-              <Label>Areas they serve</Label>
-              <ToggleChips options={areaOptions} value={form.serviceArea} onChange={(next) => set("serviceArea", next)} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label>Areas they serve</Label>
+                <div className="flex gap-1">
+                  {form.area && !form.serviceArea.includes(form.area) && (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => set("serviceArea", [...form.serviceArea, form.area as Area])}>
+                      + Same as shop area
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" size="sm" onClick={() => set("serviceArea", form.serviceArea.length === AREAS.length ? [] : [...AREAS])}>
+                    {form.serviceArea.length === AREAS.length ? "Clear" : "Select all"}
+                  </Button>
+                </div>
+              </div>
+              <ChoiceTiles options={areaOptions} value={form.serviceArea} onChange={(next) => set("serviceArea", next)} className="lg:grid-cols-3" />
             </div>
           </Section>
 
@@ -360,7 +376,12 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
           <div className={step === 2 ? "space-y-6" : "hidden"}>
           <Section step={3} title="Functions" description="Shaadi, jagran, bhandara... whatever this vendor works for.">
-            <ToggleChips options={functionOptions} value={form.functions} onChange={(next) => set("functions", next)} />
+            <div className="flex justify-end">
+              <Button type="button" variant="ghost" size="sm" onClick={() => set("functions", form.functions.length === FUNCTIONS.length ? [] : [...FUNCTIONS])}>
+                {form.functions.length === FUNCTIONS.length ? "Clear" : "Select all"}
+              </Button>
+            </div>
+            <ChoiceTiles options={functionOptions} value={form.functions} onChange={(next) => set("functions", next)} />
             <FieldError message={errors.functions} />
           </Section>
 
