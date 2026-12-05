@@ -279,7 +279,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               </Label>
               <Popover open={catOpen} onOpenChange={setCatOpen}>
                 <PopoverTrigger asChild>
-                  <Button type="button" variant="outline" role="combobox" aria-expanded={catOpen} aria-invalid={Boolean(errors.category)} className="h-10 w-full justify-between font-normal">
+                  <Button type="button" variant="outline" role="combobox" aria-expanded={catOpen} aria-invalid={Boolean(errors.category)} className={cn("h-10 w-full justify-between font-normal", form.category && "border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300")}>
                     {form.category ? (
                       <span>
                         {CATEGORY_META[form.category].label} <span className="ml-1 text-muted-foreground">{CATEGORY_META[form.category].hi}</span>

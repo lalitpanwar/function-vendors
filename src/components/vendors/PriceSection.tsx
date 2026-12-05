@@ -169,7 +169,7 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
                     const on = picked.includes(item.id);
                     return (
                       <CommandItem key={item.id} value={item.name} onSelect={() => setPicked((p) => (on ? p.filter((id) => id !== item.id) : [...p, item.id]))}>
-                        <span className={cn("flex size-4 items-center justify-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on && <Check className="size-3" />}</span>
+                        <span className={cn("flex size-4 items-center justify-center rounded border", on ? "border-emerald-600 bg-emerald-600 text-white" : "border-input")}>{on && <Check className="size-3" />}</span>
                         <span className="flex-1">{item.name}</span>
                         {!item.isApproved && <Badge variant="outline">pending</Badge>}
                       </CommandItem>

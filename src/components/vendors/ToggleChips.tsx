@@ -38,7 +38,7 @@ export function ToggleChips<V extends string>({
               "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               selected
-                ? "border-logo bg-logo/10 font-medium text-logo"
+                ? "border-emerald-500 bg-emerald-50 font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
                 : "border-input bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >

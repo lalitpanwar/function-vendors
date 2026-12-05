@@ -36,7 +36,7 @@ function TriState({ value, onChange }: { value: unknown; onChange: (next: boolea
             onClick={() => onChange(option.v)}
             className={cn(
               "border-r px-3.5 py-1.5 text-sm last:border-r-0",
-              selected ? "bg-logo/10 font-medium text-logo" : "text-muted-foreground hover:bg-muted",
+              selected ? "bg-emerald-50 font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" : "text-muted-foreground hover:bg-muted",
             )}
           >
             {option.label}
