@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Area, Category, FunctionType } from "@prisma/client";
-import { ArrowLeft, ArrowRight, Cake, Check, Flower2, Gem, Heart, House, MapPin, Music, Scissors, Utensils, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Cake, Check, Flower2, Gem, Heart, House, Music, Scissors, Utensils, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -365,7 +365,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
               <Label>
                 Which area is the shop / office in <span className="text-destructive">*</span>
               </Label>
-              <ChoiceTiles single options={areaOptions.map((o) => ({ ...o, icon: MapPin }))} value={form.area ? [form.area] : []} onChange={(next) => changeShopArea((next[0] as Area | undefined) ?? "")} className="lg:grid-cols-3" />
+              <ToggleChips single options={areaOptions} value={form.area ? [form.area] : []} onChange={(next) => changeShopArea(next[0] ?? "")} />
               <FieldError message={errors.area} />
             </div>
 
@@ -382,7 +382,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                   {form.serviceArea.length === AREAS.length ? "Clear" : "Select all"}
                 </Button>
               </div>
-              <ChoiceTiles options={areaOptions} value={form.serviceArea} locked={form.area ? [form.area] : []} onChange={changeServedAreas} className="lg:grid-cols-3" />
+              <ToggleChips options={areaOptions} value={form.serviceArea} locked={form.area ? [form.area] : []} onChange={changeServedAreas} />
+              {form.area && <p className="text-xs text-muted-foreground">The shop area (with the lock) is always included.</p>}
             </div>
           </Section>
 
