@@ -11,4 +11,4 @@ export const fail = (message: string, errors: Record<string, string> = {}): Resu
   errors,
 });
 
-export const invalid = (errors: Record<string, string>): Result<never> => fail("Form me galti hai. Red wale fields dekho.", errors);
+export const invalid = (errors: Record<string, string>): Result<never> => fail("Please fix the highlighted fields.", errors);

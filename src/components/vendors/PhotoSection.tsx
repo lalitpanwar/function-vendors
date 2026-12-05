@@ -45,8 +45,8 @@ async function uploadOne(file: File, vendorId: string): Promise<{ publicId: stri
   body.append("signature", signature);
 
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body });
-  if (!res.ok) return { error: "Upload failed. Please try again." };
-  const json = (await res.json()) as { public_id: string; secure_url: string };
+  const json = (await res.json().catch(() => ({}))) as { public_id?: string; secure_url?: string; error?: { message?: string } };
+  if (!res.ok || !json.public_id || !json.secure_url) return { error: json.error?.message ? `Upload failed: ${json.error.message}` : "Upload failed. Please try again." };
   return { publicId: json.public_id, url: json.secure_url };
 }
 
