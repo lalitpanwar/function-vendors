@@ -35,17 +35,15 @@ model Vendor {
 }
 
 model PriceItem {
-  id        String    @id @default(cuid())
-  vendorId  String
-  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  kind      PriceKind @default(SERVICE)
-  presetKey String? // stable id of a preset from the category config (e.g. "makeup.bridal"); null for custom items
-  label     String // "Bridal makeup", "20L camper", "Veg per plate"
-  note      String? // "HD + hairstyle included"
-  min       Int // rupees
-  max       Int?
-  unit      String // per function, per plate, per 100 log, per din, per ghanta, per camper, per kursi per din
+  id       String    @id @default(cuid())
+  vendorId String
+  vendor   Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  kind     PriceKind @default(SERVICE)
+  label    String // "Bridal makeup", "20L camper", "Veg per plate"
+  note     String? // "HD + hairstyle included"
+  min      Int // rupees
+  max      Int?
+  unit     String // per function, per plate, per 100 log, per din, per ghanta, per camper, per kursi per din
 
   @@index([vendorId])
-  @@index([presetKey])
 }

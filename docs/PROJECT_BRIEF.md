@@ -72,7 +72,6 @@ model PriceItem {
   vendorId  String
   vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   kind      PriceKind @default(SERVICE)   // any vendor can have both services and products
-  presetKey String?   // stable id from category config, null for custom items
   label     String    // "Bridal makeup", "20L camper", "Veg per plate"
   note      String?   // "HD + hairstyle included"
   min       Int       // rupees
@@ -152,9 +151,10 @@ export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
 
 ### Services and products
 
-- Every vendor form has two lists, **Services** and **Products**, whatever the category. Staff can add items to either. A rented item (tent chair) is a product with unit "per kursi per din".
-- Each category config also has `pricePresets`: suggested items `{ key, label, kind, unit }`. Choosing a preset fills `presetKey`, `label`, `kind` and `unit`; staff only enter the rate. "Khud likho" adds a custom item (no `presetKey`).
-- The vendor page shows the two lists under separate headings. Filters and SEO use `presetKey`, never the label, so renaming a label in config is safe.
+- Services and products belong to the vendor, not to the category. Each vendor adds their own items; nothing is fixed per category.
+- Every vendor form has two lists, **Services** and **Products**, whatever the category. A rented item (tent chair) is a product with unit "per kursi per din".
+- The label field is free text with suggestions: while typing, show labels other vendors in the same category already use (from the DB), so names stay consistent ("Bridal makeup", not three spellings). No preset lists to maintain in config.
+- The vendor page shows the two lists under separate headings.
 
 Build a helper `buildDetailsSchema(category)` that turns this config into a Zod schema. Unknown keys are stripped.
 
