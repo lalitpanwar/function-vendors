@@ -33,6 +33,7 @@ export const ROUTES = {
     roles: "/dashboard/manage/roles",
     vendors: "/dashboard/manage/vendors",
     vendorNew: "/dashboard/manage/vendors/new",
+    activity: "/dashboard/manage/activity",
     vendorDetail: (id) => `/dashboard/manage/vendors/${id}`,
   },
 };

@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/routes";
-import { LayoutDashboard, Users, Shield, Store, CirclePlus } from "lucide-react";
+import { LayoutDashboard, Users, Shield, Store, CirclePlus, History } from "lucide-react";
 
 // Items with a `permission` are only shown to staff whose role grants that
 // Permission (see getAreaNavigation) — items without one are visible to
@@ -30,6 +30,12 @@ export const manageNavigation = [
         title: "Add Vendor",
         href: ROUTES.manage.vendorNew,
         icon: CirclePlus,
+        permission: "MANAGE_VENDORS",
+      },
+      {
+        title: "Change Log",
+        href: ROUTES.manage.activity,
+        icon: History,
         permission: "MANAGE_VENDORS",
       },
     ],

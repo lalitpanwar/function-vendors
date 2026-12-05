@@ -24,6 +24,7 @@ model Vendor {
   source          String? // market visit, google maps, venue website, reference
   details         Json           @default("{}")
   prices          PriceItem[]
+  activity        VendorActivity[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 

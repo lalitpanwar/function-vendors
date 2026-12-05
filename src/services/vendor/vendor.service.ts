@@ -2,8 +2,10 @@ import type { Prisma } from "@prisma/client";
 import cloudinary, { cloudinaryFolders } from "@/lib/cloudinary";
 import { fail, invalid, ok } from "@/lib/result";
 import { randomSuffix, slugify } from "@/lib/slug";
-import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
+import { AREA_META, CATEGORY_META, VENDOR_STATUS_META } from "@/lib/taxonomy";
 import { buildDetailsSchema } from "@/lib/vendor-fields";
+import { createActivity, type NewActivity } from "@/repositories/vendor/activity.repository";
+import { diffVendor, summarize, type Snapshot } from "./vendor-diff";
 import { findCatalogItemBySlug, findCatalogItemsByIds, createCatalogItem } from "@/repositories/vendor/catalog.repository";
 import {
   createVendorRecord,
@@ -17,7 +19,41 @@ import {
 } from "@/repositories/vendor/vendor.repository";
 import { catalogProposalSchema, vendorInputSchema, type VendorInput } from "@/validations/vendor/vendor.schema";
 
-export type Actor = { id: string; permissions: string[] };
+export type Actor = { id: string; name: string; permissions: string[] };
+
+/** The change log must never break a save: a failed log write is reported and ignored. */
+async function logActivity(entry: NewActivity) {
+  try {
+    await createActivity(entry);
+  } catch (error) {
+    console.error("vendor activity log failed", error);
+  }
+}
+
+type SavedVendor = NonNullable<Awaited<ReturnType<typeof findVendorById>>>;
+
+function snapshotOf(vendor: SavedVendor): Snapshot {
+  return {
+    name: vendor.name,
+    category: vendor.category,
+    phone: vendor.phone,
+    whatsapp: vendor.whatsapp,
+    area: vendor.area,
+    address: vendor.address,
+    serviceArea: vendor.serviceArea,
+    functions: vendor.functions,
+    description: vendor.description,
+    source: vendor.source,
+    details: (vendor.details ?? {}) as Record<string, unknown>,
+    status: vendor.status,
+    rejectionReason: vendor.rejectionReason,
+    verified: vendor.verified,
+    plan: vendor.plan,
+    photos: vendor.photos,
+    profilePhoto: vendor.profilePhoto,
+    prices: vendor.prices.map((p) => ({ catalogItemId: p.catalogItemId, name: p.catalogItem.name, min: p.min, max: p.max, unit: p.unit, note: p.note })),
+  };
+}
 
 const can = (actor: Actor, permission: string) => actor.permissions.includes(permission);
 
@@ -142,6 +178,14 @@ export async function createVendor(raw: unknown, actor: Actor) {
     if (isUniqueViolation(error)) return duplicateFail(await findDuplicateVendor(input.phone, input.category));
     throw error;
   }
+  await logActivity({
+    vendorId: vendor.id,
+    vendorName: input.name,
+    actorId: actor.id,
+    actorName: actor.name,
+    action: "CREATED",
+    summary: status === "APPROVED" ? "Added the vendor and published it" : "Added the vendor, waiting for approval",
+  });
   return ok(status === "APPROVED" ? "Vendor added." : "Vendor added. It goes live after an admin approves it.", vendor);
 }
 
@@ -199,6 +243,42 @@ export async function updateVendor(id: string, raw: unknown, actor: Actor) {
     throw error;
   }
 
+  const catalogNames = new Map((await findCatalogItemsByIds(input.prices.map((p) => p.catalogItemId))).map((item) => [item.id, item.name]));
+  const before = snapshotOf(existing);
+  const after: Snapshot = {
+    ...before,
+    name: input.name,
+    category: input.category,
+    phone: input.phone,
+    whatsapp: input.whatsapp ?? null,
+    area: input.area,
+    address: input.address ?? null,
+    serviceArea: input.serviceArea,
+    functions: input.functions,
+    description: input.description ?? null,
+    source: input.source ?? null,
+    details: (input.details ?? {}) as Record<string, unknown>,
+    status,
+    rejectionReason: status === "REJECTED" ? (input.rejectionReason ?? null) : null,
+    verified: canVerify ? (input.verified ?? existing.verified) : existing.verified,
+    plan: canVerify ? (input.plan ?? existing.plan) : existing.plan,
+    photos: input.photos,
+    profilePhoto: input.profilePhoto ?? null,
+    prices: input.prices.map((p) => ({ catalogItemId: p.catalogItemId, name: catalogNames.get(p.catalogItemId) ?? "Item", min: p.min, max: p.max ?? null, unit: p.unit, note: p.note || null })),
+  };
+  const changes = diffVendor(before, after);
+  if (changes.length) {
+    await logActivity({
+      vendorId: id,
+      vendorName: input.name,
+      actorId: actor.id,
+      actorName: actor.name,
+      action: becomesApproved ? "APPROVED" : status === "REJECTED" && existing.status !== "REJECTED" ? "REJECTED" : "UPDATED",
+      summary: summarize(changes),
+      changes,
+    });
+  }
+
   // Best effort: delete images that were removed in the form so Cloudinary does not fill up.
   const keep = new Set([...input.photos, ...(input.profilePhoto ? [input.profilePhoto] : [])]);
   const removed = [...existing.photos, ...(existing.profilePhoto ? [existing.profilePhoto] : [])].filter((p) => !keep.has(p));
@@ -246,15 +326,18 @@ export async function quickChangeVendor(id: string, change: QuickChange, actor: 
   if (change.type === "verified") {
     if (!can(actor, "VERIFY_VENDORS")) return fail("You don't have permission to verify vendors.");
     const vendor = await patchVendor(id, { verified: Boolean(change.value) });
+    await logActivity({ vendorId: id, vendorName: existing.name, actorId: actor.id, actorName: actor.name, action: change.value ? "VERIFIED" : "UNVERIFIED", summary: change.value ? "Marked as verified" : "Removed the verified mark" });
     return ok(change.value ? "Marked as verified." : "Verified mark removed.", vendor);
   }
 
   if (!can(actor, "APPROVE_VENDORS")) return fail("You don't have permission to approve or reject vendors.");
   if (change.type === "approve") {
     const vendor = await patchVendor(id, { status: "APPROVED", rejectionReason: null, approvedById: actor.id, approvedAt: new Date() });
+    await logActivity({ vendorId: id, vendorName: existing.name, actorId: actor.id, actorName: actor.name, action: "APPROVED", summary: "Approved, now live on the site" });
     return ok("Vendor approved. It is now live on the site.", vendor);
   }
   const reason = change.reason?.trim().slice(0, 200) || null;
   const vendor = await patchVendor(id, { status: "REJECTED", rejectionReason: reason, approvedById: null, approvedAt: null });
+  await logActivity({ vendorId: id, vendorName: existing.name, actorId: actor.id, actorName: actor.name, action: "REJECTED", summary: reason ? `Rejected: ${reason}` : "Rejected", changes: [{ field: "Status", from: VENDOR_STATUS_META[existing.status].label, to: "Rejected" }] });
   return ok("Vendor rejected.", vendor);
 }

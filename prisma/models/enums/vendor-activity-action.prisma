@@ -1,0 +1,9 @@
+// What happened to a vendor listing (see VendorActivity).
+enum VendorActivityAction {
+  CREATED
+  UPDATED
+  APPROVED
+  REJECTED
+  VERIFIED
+  UNVERIFIED
+}

@@ -10,7 +10,7 @@ import { createVendor, proposeCatalogItem, quickChangeVendor, updateVendor, type
 // session + permission check (inside the service, from the actor built here).
 async function getActor() {
   const access = await getAccess();
-  return access ? { id: access.userId, permissions: access.permissions } : null;
+  return access ? { id: access.userId, name: access.userName, permissions: access.permissions } : null;
 }
 
 type Revalidatable = { slug: string; category: keyof typeof CATEGORY_META; area: keyof typeof AREA_META; status: string };

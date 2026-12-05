@@ -1,0 +1,20 @@
+// Change log of vendor listings: who changed what and when.
+// One row per save / approval / verification. Names are copied in so the log
+// still reads well if a vendor or staff account is removed later.
+model VendorActivity {
+  id         String               @id @default(cuid())
+  vendorId   String?
+  vendor     Vendor?              @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  vendorName String
+  actorId    String?
+  actorName  String
+  action     VendorActivityAction
+  summary    String
+  // [{ field: "Phone", from: "...", to: "..." }]
+  changes    Json                 @default("[]")
+  createdAt  DateTime             @default(now())
+
+  @@index([vendorId, createdAt])
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+}

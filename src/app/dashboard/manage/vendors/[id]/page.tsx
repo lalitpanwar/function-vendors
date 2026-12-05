@@ -12,6 +12,9 @@ import { requireAccess } from "@/lib/access";
 import { requirePagePermission } from "@/lib/rbac";
 import { ROUTES } from "@/lib/routes";
 import { findCatalogForUser } from "@/repositories/vendor/catalog.repository";
+import { ActivityList, type ActivityItem } from "@/components/vendors/ActivityList";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { listActivity, type ActivityChange } from "@/repositories/vendor/activity.repository";
 import { findVendorById } from "@/repositories/vendor/vendor.repository";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +31,17 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
   if (!canApprove && !(vendor.createdById === access.userId && vendor.status !== "APPROVED")) {
     redirect(ROUTES.manage.vendors);
   }
+
+  const history: ActivityItem[] = (await listActivity({ vendorId: id, take: 50 })).map((row) => ({
+    id: row.id,
+    vendorId: row.vendorId,
+    vendorName: row.vendorName,
+    actorName: row.actorName,
+    action: row.action,
+    summary: row.summary,
+    changes: (row.changes ?? []) as unknown as ActivityChange[],
+    createdAt: row.createdAt,
+  }));
 
   const catalog = await findCatalogForUser(access.userId, canApprove);
   // Items already on this vendor stay selectable even if hidden from the list since.
@@ -103,6 +117,18 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
         photoPreviews={photoPreviews}
         photosEnabled={isCloudinaryConfigured()}
       />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Change history</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {history.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No recorded changes yet. New edits will appear here.</p>
+          ) : (
+            <ActivityList items={history} showVendor={false} />
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
