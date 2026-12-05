@@ -11,7 +11,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [`${ROUTES.dashboardRoot}/`, ROUTES.auth.login, "/api/"],
+      disallow: [`${ROUTES.dashboardRoot}/`, ROUTES.auth.login, ROUTES.auth.verifyEmail, "/api/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

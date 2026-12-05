@@ -18,6 +18,9 @@ export const ROUTES = {
   auth: {
     login: "/login",
     loginOffice: "/login/office",
+    forgotPassword: "/login/office/forgot",
+    resetPassword: "/login/office/reset",
+    verifyEmail: "/verify-email",
   },
 
   manage: {

@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ROUTES } from "@/lib/routes";
 import { PasswordInput } from "@/components/shared/PasswordInput";
 
 const initialState = {
@@ -37,7 +38,12 @@ export default function OfficeLoginForm({ notice }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password">Password</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">Password</Label>
+          <Link href={ROUTES.auth.forgotPassword} className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <PasswordInput id="password" name="password" />
         {state?.errors?.password && <p className="text-sm text-destructive">{state.errors.password}</p>}
       </div>

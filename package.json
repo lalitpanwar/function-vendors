@@ -10,7 +10,8 @@
     "lint": "eslint",
     "ship": "node scripts/ship.mjs",
     "db:prod-setup": "node scripts/setup-production-db.mjs",
-    "check:case": "node scripts/check-import-case.mjs"
+    "check:case": "node scripts/check-import-case.mjs",
+    "mail:test": "node --env-file=.env scripts/send-test-mail.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -38,6 +39,7 @@
     "next": "^16.4.5",
     "next-auth": "^5.0.0-beta.32",
     "next-themes": "^0.4.6",
+    "nodemailer": "^10.3.1",
     "pg": "^8.22.0",
     "radix-ui": "^1.6.0",
     "react": "19.2.4",
@@ -60,5 +62,8 @@
   "description": "Hindi-first local directory of function vendors (marriage hall, tent house, halwai, DJ...) in Ghaziabad.",
   "main": "index.js",
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "overrides": {
+    "nodemailer": "$nodemailer"
+  }
 }

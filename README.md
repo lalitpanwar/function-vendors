@@ -8,7 +8,7 @@ Next.js 16 (App Router) + React 19, Auth.js v5, Prisma 7 + PostgreSQL (Neon), Ta
 
 ## Status
 
-Started from a copy of the hathodi karigar portal. Done so far: karigar/leads/reviews/blog/email code removed, Prisma schema replaced (Vendor, PriceItem + auth/roles/OTP), staff login and admin shell (users, roles) kept, site renamed. Next: `lib/vendor-fields.ts`, then admin vendor screens. See section 8 of the brief.
+Started from a copy of the hathodi karigar portal. Done so far: karigar/leads/reviews/blog code removed (staff forgot-password and email verify kept, via SMTP), Prisma schema replaced (Vendor, PriceItem + auth/roles/OTP), staff login and admin shell (users, roles) kept, site renamed. Next: `lib/vendor-fields.ts`, then admin vendor screens. See section 8 of the brief.
 
 ## Setup
 
