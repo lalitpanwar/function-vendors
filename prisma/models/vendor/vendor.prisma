@@ -34,16 +34,21 @@ model Vendor {
   @@index([createdById])
 }
 
+// One line of a vendor's rate list: a service (pre-wedding shoot) or a
+// product (20L camper). The vendor picks it from the CatalogItem list of its
+// own category, so names stay identical across vendors.
 model PriceItem {
-  id       String    @id @default(cuid())
-  vendorId String
-  vendor   Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  kind     PriceKind @default(SERVICE)
-  label    String // "Bridal makeup", "20L camper", "Veg per plate"
-  note     String? // "HD + hairstyle included"
-  min      Int // rupees
-  max      Int?
-  unit     String // per function, per plate, per 100 log, per din, per ghanta, per camper, per kursi per din
+  id            String      @id @default(cuid())
+  vendorId      String
+  vendor        Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  catalogItemId String
+  catalogItem   CatalogItem @relation(fields: [catalogItemId], references: [id])
+  note          String? // "HD + hairstyle included"
+  min           Int // rupees
+  max           Int?
+  unit          String // starts as the catalog's defaultUnit: per function, per plate, per din...
 
+  @@unique([vendorId, catalogItemId])
   @@index([vendorId])
+  @@index([catalogItemId])
 }

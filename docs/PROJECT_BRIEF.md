@@ -68,16 +68,33 @@ model Vendor {
 }
 
 model PriceItem {
-  id        String    @id @default(cuid())
-  vendorId  String
-  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  kind      PriceKind @default(SERVICE)   // any vendor can have both services and products
-  label     String    // "Bridal makeup", "20L camper", "Veg per plate"
-  note      String?   // "HD + hairstyle included"
-  min       Int       // rupees
-  max       Int?
-  unit      String    // per function, per plate, per 100 log, per din, per ghanta, per camper, per kursi per din
+  id            String      @id @default(cuid())
+  vendorId      String
+  vendor        Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  catalogItemId String
+  catalogItem   CatalogItem @relation(fields: [catalogItemId], references: [id])
+  note          String?     // "HD + hairstyle included"
+  min           Int         // rupees
+  max           Int?
+  unit          String      // starts as the catalog item's defaultUnit
+  @@unique([vendorId, catalogItemId])
 }
+
+// Services and products a vendor can pick from, per category.
+model CatalogItem {
+  id           String    @id @default(cuid())
+  category     Category
+  kind         PriceKind // SERVICE or PRODUCT
+  name         String    // "Pre-wedding shoot", "Jaimala"
+  slug         String
+  defaultUnit  String?
+  sortOrder    Int       @default(0)
+  isActive     Boolean   @default(true)
+  isApproved   Boolean   @default(true)   // false = proposed by staff, waiting for an approver
+  proposedById String?
+  @@unique([category, slug])
+}
+
 
 enum Category {
   MARRIAGE_HALL
@@ -93,6 +110,7 @@ enum Category {
   PANDIT
   BARTAN_RENT
   MEHNDI_ARTIST
+  MAKEUP_ARTIST
   PHOTOGRAPHER
   CARD_PRINTING
   OTHER
@@ -149,12 +167,15 @@ export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
 };
 ```
 
-### Services and products
+### Services and products (catalog)
 
-- Services and products belong to the vendor, not to the category. Each vendor adds their own items; nothing is fixed per category.
-- Every vendor form has two lists, **Services** and **Products**, whatever the category. A rented item (tent chair) is a product with unit "per kursi per din".
-- The label field is free text with suggestions: while typing, show labels other vendors in the same category already use (from the DB), so names stay consistent ("Bridal makeup", not three spellings). No preset lists to maintain in config.
-- The vendor page shows the two lists under separate headings.
+- Each category has its own list of services and products (`CatalogItem`). A photographer sees Pre-wedding shoot, Candid photography...; a phool wala sees Jaimala, Mandap sajawat... Seeded from `prisma/seeds/data/catalog.data.js`.
+- The vendor form has two sections, **Services** and **Products**. Each is a dropdown of the catalog items of the vendor's category and kind. Choosing one fills the unit; staff enter the rate (min, max) and an optional note.
+- If an item is missing, staff use "List me nahi hai" and type a name. It is saved as `CatalogItem` with `isApproved = false` and is usable only on that vendor until someone with `APPROVE_VENDORS` approves it. Approved items appear for everyone.
+- Admin has a Catalog screen to add, rename, reorder, hide and approve items.
+- If a vendor's category changes, items of the old category must be removed or re-picked before saving.
+- The vendor page shows Services and Products under separate headings.
+- Rented things (tent chair) are products with a unit like "per kursi per din".
 
 Build a helper `buildDetailsSchema(category)` that turns this config into a Zod schema. Unknown keys are stripped.
 

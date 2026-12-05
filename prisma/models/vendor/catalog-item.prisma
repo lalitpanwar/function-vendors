@@ -1,0 +1,25 @@
+// The list of services and products a vendor can pick from, per category
+// (photographer: Pre-wedding shoot, Candid photography...; phool wala:
+// Jaimala, Mandap sajawat...). Managed from the admin Catalog screen.
+//
+// Staff who cannot find an item propose one: it is saved with
+// isApproved = false and only an approver (APPROVE_VENDORS) can publish it.
+model CatalogItem {
+  id           String      @id @default(cuid())
+  category     Category
+  kind         PriceKind
+  name         String
+  slug         String
+  defaultUnit  String? // "per function", "per jodi", "per camper"
+  sortOrder    Int         @default(0)
+  isActive     Boolean     @default(true)
+  isApproved   Boolean     @default(true)
+  proposedById String?
+  proposedBy   User?       @relation("CatalogProposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  prices       PriceItem[]
+
+  @@unique([category, slug])
+  @@index([category, kind, isActive, isApproved])
+}

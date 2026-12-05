@@ -18,6 +18,7 @@ model User {
   roles              UserRole[]
   authTokens         AuthToken[]
   vendorsCreated     Vendor[]            @relation("VendorCreatedBy")
+  catalogProposed    CatalogItem[]       @relation("CatalogProposedBy")
   vendorsApproved    Vendor[]            @relation("VendorApprovedBy")
 
   @@index([isActive])
