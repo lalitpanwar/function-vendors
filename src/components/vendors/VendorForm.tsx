@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@prisma/client";
-import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -164,13 +164,20 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
     };
   }
 
-  function submit(another: boolean) {
+  function submit(another: boolean, advance = false) {
     addAnother.current = another;
     setFormError("");
     startTransition(async () => {
       const result = mode === "edit" && vendorId ? await updateVendorAction(vendorId, payload()) : await createVendorAction(payload());
       if (result.success) {
         toast.success(result.message);
+        if (advance) {
+          // Edit: saved in place, go on to the next step.
+          setErrors({});
+          setStep((current) => Math.min(current + 1, STEP_LABELS.length - 1));
+          topRef.current?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
         if (mode === "create" && another) {
           setForm({ ...emptyVendorForm, status: canApprove ? "APPROVED" : "PENDING", category: form.category, area: form.area });
           setPreviews({});
@@ -209,6 +216,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   function goNext() {
     if (step === 0 && !(form.name.trim() && form.category)) return void toast.error("Enter the name and choose a category.");
     if (step === 1 && !(form.phone.trim() && form.area)) return void toast.error("Enter the phone number and area.");
+    // Editing: validate on the server and save before moving on.
+    if (mode === "edit") return submit(false, true);
     setStep(Math.min(step + 1, LAST));
     topRef.current?.scrollIntoView({ behavior: "smooth" });
   }
@@ -228,7 +237,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (step < LAST && mode === "create") goNext();
+        if (step < LAST) goNext();
         else submit(false);
       }}
       className="space-y-6"
@@ -465,37 +474,68 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 z-30 -mx-4 border-t bg-card px-4 py-3 sm:-mx-6 sm:px-6">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-2">
-            {step > 0 ? (
-              <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
-                <ArrowLeft className="size-4" /> Back
-              </Button>
-            ) : (
-              <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
-                Cancel
-              </Button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {step === LAST && mode === "create" && (
-              <Button type="button" variant="outline" disabled={pending} onClick={() => submit(true)}>
-                Save and add another
-              </Button>
-            )}
-            {step < LAST && (
-              <Button type={mode === "edit" ? "button" : "submit"} variant={mode === "edit" ? "outline" : "default"} onClick={mode === "edit" ? goNext : undefined} disabled={pending}>
-                Next <ArrowRight className="size-4" />
-              </Button>
-            )}
-            {(step === LAST || mode === "edit") && (
-              <Button type="submit" disabled={pending}>
-                {pending && <Loader2 className="size-4 animate-spin" />}
-                {mode === "edit" ? "Save changes" : "Save vendor"}
-              </Button>
-            )}
-          </div>
+          {mode === "edit" ? (
+            <>
+              <div>
+                {step < LAST && (
+                  <Button type="button" variant="outline" disabled={pending} onClick={() => submit(false)}>
+                    <Save className="size-4" /> Save &amp; close
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                {step > 0 && (
+                  <Button type="button" variant="ghost" disabled={pending} onClick={() => setStep(step - 1)}>
+                    <ArrowLeft className="size-4" /> Back
+                  </Button>
+                )}
+                {step < LAST ? (
+                  <Button type="button" disabled={pending} onClick={goNext}>
+                    {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+                    Next <ArrowRight className="size-4" />
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={pending}>
+                    {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+                    Save &amp; close
+                  </Button>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex gap-2">
+                {step > 0 ? (
+                  <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
+                    <ArrowLeft className="size-4" /> Back
+                  </Button>
+                ) : (
+                  <Button type="button" variant="ghost" onClick={() => router.push(listHref)} disabled={pending}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {step === LAST && (
+                  <Button type="button" variant="outline" disabled={pending} onClick={() => submit(true)}>
+                    Save and add another
+                  </Button>
+                )}
+                {step < LAST ? (
+                  <Button type="submit" disabled={pending}>
+                    Next <ArrowRight className="size-4" />
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={pending}>
+                    {pending && <Loader2 className="size-4 animate-spin" />}
+                    Save vendor
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </form>
