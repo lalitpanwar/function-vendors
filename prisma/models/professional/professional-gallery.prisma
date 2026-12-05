@@ -1,0 +1,26 @@
+model ProfessionalGallery {
+  id             String       @id @default(cuid())
+  professionalId String
+  mediaType      MediaType
+  fileUrl        String
+  thumbnailUrl   String?
+  // Cloudinary public id — needed to delete the file when the photo is removed.
+  publicId       String?
+  // Stored size, so pages can reserve the right space before the image loads.
+  // Stored file size — counts toward the per-professional storage cap (5MB).
+  bytes          Int?
+  width          Int?
+  height         Int?
+  title          String?
+  description    String?
+  sortOrder      Int          @default(0)
+  isFeatured     Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([professionalId, isActive, sortOrder])
+  @@index([isFeatured])
+  @@index([isActive])
+}

@@ -1,0 +1,43 @@
+model Professional {
+  id                       String                    @id @default(cuid())
+  userId                   String                    @unique
+  professionalCode         String                    @unique
+  bio                      String?
+  experience               Int?
+  profileImageKey          String?
+  status                   ProfessionalStatus        @default(PENDING)
+  verificationRemarks      String?
+  verificationCallType     VerificationCallType?
+  verificationDocumentType VerificationDocumentType?
+  nameAddressConfirmed     Boolean                   @default(false)
+  averageRating            Float                     @default(0)
+  totalReviews             Int                       @default(0)
+  isFeatured               Boolean                   @default(false)
+  createdByEmployeeId      String?
+  assignedEmployeeId       String?
+  verifiedByEmployeeId     String?
+  verifiedAt               DateTime?
+  publishedAt              DateTime?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  leads                    Lead[]
+  contactReveals           ContactReveal[]
+  assignedEmployee         Employee?                 @relation("ProfessionalAssignedTo", fields: [assignedEmployeeId], references: [id])
+  createdByEmployee        Employee?                 @relation("ProfessionalCreatedBy", fields: [createdByEmployeeId], references: [id])
+  verifiedBy               Employee?                 @relation("ProfessionalVerifiedBy", fields: [verifiedByEmployeeId], references: [id])
+  user                     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address                  ProfessionalAddress?
+  gallery                  ProfessionalGallery[]
+  professions              ProfessionalProfession[]
+  reviews                  ProfessionalReview[]
+  services                 ProfessionalService[]
+  serviceAreas             ProfessionalServiceArea[]
+  activities               ProfessionalActivity[]
+
+  @@index([status])
+  @@index([publishedAt])
+  @@index([isFeatured])
+  @@index([createdByEmployeeId])
+  @@index([assignedEmployeeId])
+  @@index([verifiedByEmployeeId])
+}

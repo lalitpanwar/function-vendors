@@ -1,0 +1,18 @@
+model ProfessionService {
+  id            String                @id @default(cuid())
+  professionId  String
+  name          String
+  slug          String
+  description   String?
+  price         Decimal?              @db.Decimal(10, 2)
+  isPrimary     Boolean               @default(false)
+  image         String?
+  imagePublicId String?
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  profession    Profession            @relation(fields: [professionId], references: [id], onDelete: Cascade)
+  professionals ProfessionalService[]
+
+  @@unique([professionId, slug])
+}

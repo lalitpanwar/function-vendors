@@ -1,0 +1,6 @@
+enum RegistrationSource {
+  ADMIN
+  SELF
+  IMPORT
+  API
+}

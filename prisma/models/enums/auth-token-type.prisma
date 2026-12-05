@@ -1,0 +1,4 @@
+enum AuthTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}

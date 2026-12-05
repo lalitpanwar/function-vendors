@@ -1,0 +1,314 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* .force-light (used by the auth/login pages, which have no theme toggle)
+   opts a subtree out of dark mode entirely — this excludes it from the dark:
+   variant itself, not just the CSS-variable palette below, since several
+   shadcn primitives (Input, Button's outline variant, etc.) use literal
+   dark: utility classes rather than the --background/--foreground vars. */
+@custom-variant dark (&:is(.dark *):not(.force-light, .force-light *, .theme-marketplace, .theme-marketplace *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-inter);
+  /* Marketplace-only display + Devanagari faces (see .theme-marketplace). */
+  --font-display: var(--font-jakarta);
+  --font-hindi: var(--font-mukta);
+  --color-brand: var(--brand);
+  --color-logo: var(--logo);
+  --color-logo-deep: var(--logo-deep);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-brown: var(--brown);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-marketplace-bg: var(--marketplace-bg);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(0.985 0.003 75);
+  --foreground: oklch(0.216 0.006 56.043);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--body-text);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--body-text);
+  --primary: #111827;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0.004 75);
+  --secondary-foreground: oklch(0.268 0.007 34.298);
+  --muted: oklch(0.97 0.004 75);
+  --muted-foreground: oklch(0.553 0.013 58.071);
+  --accent: oklch(0.965 0.003 75);
+  --accent-foreground: oklch(0.216 0.006 56.043);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.923 0.005 60);
+  --input: oklch(0.905 0.006 60);
+  --ring: oklch(0.708 0.01 56);
+  /* Reading text — a step softer than --foreground (headings). */
+  --body-text: oklch(0.373 0.01 56);
+  --chart-1: #6a3fd6;
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.212 25.33);
+  --chart-5: oklch(0.627 0.194 320);
+  --radius: 0.625rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.216 0.006 56.043);
+  --sidebar-primary: #111827;
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.965 0.003 75);
+  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
+  --sidebar-border: oklch(0.923 0.005 60);
+  --sidebar-ring: oklch(0.708 0.01 56);
+  /* Legacy marketplace ground; .theme-marketplace overrides it with ivory. */
+  --marketplace-bg: oklch(0.966 0.022 233);
+
+  /* Marketplace palette — calm and neutral, like a premium services app: the
+     "brand" colour is near-black, tints are soft greys, and the only colour on
+     the page is functional (the green Call button, the green verified tick).
+       Brand   #111827  — buttons, logo, links (near-black)
+       Deep    #27272a  — hover of brand buttons
+       Soft    #F5F5F6  — light grey wash for header bands / profile ground
+       Line    #E5E7EB  — hairlines
+       Ink     #111827  — headings, footer, dark bands
+       Text    #374151  — body copy
+       Wash    #F7F7F8  — alternate section background
+     Keep BRAND_* in src/lib/seo.js in step: OG images and emails cannot read these variables.
+     Defined globally so the color-* utilities resolve, but only marketplace
+     code uses them. */
+  /* The one splash of colour: logo tile and key action buttons (OTP / verify). */
+  --logo: #6a3fd6;
+  --logo-deep: #5630b8;
+  --brand: #111827;
+  --brand-deep: #27272a;
+  /* Light tints of the brand for backgrounds and hairlines. */
+  --brand-soft: #f5f5f6;
+  --brand-line: #e5e7eb;
+  --ink: #111827;
+  --cream: #f7f7f8;
+  --brown: #374151;
+}
+
+/* Customer-facing marketplace palette. Applied to the SiteShell wrapper and
+   (via MarketplaceThemeScope) to <body>, so Radix portals — dialogs,
+   dropdowns, sheets — pick it up too. Light-only, like .force-light: the
+   storefront has no theme toggle, and the dark: variant above skips it. */
+.theme-marketplace {
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: var(--body-text);
+  --popover: #ffffff;
+  --popover-foreground: var(--body-text);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #9ca3af;
+  --marketplace-bg: var(--cream);
+  --body-text: #374151;
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--body-text);
+}
+
+
+/* Scoped light-only override — wrap a subtree in this class to keep it on
+   the light palette regardless of the site-wide .dark class (used by the
+   auth/login pages, which don't offer a theme toggle). Paints its own
+   background across the full viewport height itself (rather than trusting
+   a nested element to cover it) so <body> — which sits outside this class
+   and still resolves to the dark palette when <html> has .dark — never
+   shows through at the edges. */
+.force-light {
+  display: block;
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--body-text);
+  --body-text: oklch(0.373 0.01 56);
+  --background: oklch(0.985 0.003 75);
+  --foreground: oklch(0.216 0.006 56.043);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--body-text);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--body-text);
+  --primary: #111827;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0.004 75);
+  --secondary-foreground: oklch(0.268 0.007 34.298);
+  --muted: oklch(0.97 0.004 75);
+  --muted-foreground: oklch(0.553 0.013 58.071);
+  --accent: oklch(0.965 0.003 75);
+  --accent-foreground: oklch(0.216 0.006 56.043);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.923 0.005 60);
+  --input: oklch(0.905 0.006 60);
+  --ring: oklch(0.708 0.01 56);
+}
+
+.dark {
+  --background: oklch(0.17 0.008 50);
+  --foreground: oklch(0.97 0.003 75);
+  --card: oklch(0.216 0.008 50);
+  --card-foreground: var(--body-text);
+  --popover: oklch(0.216 0.008 50);
+  --popover-foreground: var(--body-text);
+  --primary: #f4f4f5;
+  --primary-foreground: oklch(0.216 0.006 56.043);
+  --secondary: oklch(0.268 0.009 50);
+  --secondary-foreground: oklch(0.97 0.003 75);
+  --muted: oklch(0.268 0.009 50);
+  --muted-foreground: oklch(0.709 0.01 56.259);
+  --accent: oklch(0.268 0.009 50);
+  --accent-foreground: oklch(0.97 0.003 75);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.553 0.013 58);
+  --body-text: oklch(0.86 0.006 75);
+  --chart-1: #a68bf5;
+  --chart-2: oklch(0.704 0.14 182.503);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.645 0.246 16.44);
+  --chart-5: oklch(0.656 0.21 320);
+  --sidebar: oklch(0.195 0.008 50);
+  --sidebar-foreground: oklch(0.97 0.003 75);
+  --sidebar-primary: #f4f4f5;
+  --sidebar-primary-foreground: oklch(0.216 0.006 56.043);
+  --sidebar-accent: oklch(0.268 0.009 50);
+  --sidebar-accent-foreground: oklch(0.97 0.003 75);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.553 0.013 58);
+  --marketplace-bg: oklch(0.19 0.03 240);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* Type hierarchy: headings in --foreground (near-black / near-white),
+     reading text one step softer in --body-text, secondary copy in
+     --muted-foreground. A heading's own utility class (text-white…) wins,
+     but a parent's text-white does NOT reach it — on dark surfaces put
+     text-white on the heading itself. */
+  body {
+    @apply bg-background;
+    color: var(--body-text);
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--foreground);
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Tailwind v4 dropped the pointer cursor on buttons — bring back the
+     "hand" on everything clickable (and the "not allowed" sign when
+     disabled), across the site and the dashboard. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="combobox"],
+  label[for],
+  select,
+  summary,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+/* Image placeholder: a soft shimmer shown in an image's box until the
+   picture arrives (the image paints over it). Used on photo containers
+   across the site — see also components/shared/ShimmerImage.jsx. */
+@keyframes img-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility img-placeholder {
+  background-color: var(--muted);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in oklab, var(--background) 70%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: img-shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

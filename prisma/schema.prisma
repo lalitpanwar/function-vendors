@@ -1,0 +1,16 @@
+generator client {
+  provider        = "prisma-client-js"
+  // One SQL query (JOINs) per findMany/findUnique with `include`, instead
+  // of one round trip per relation — the DB is remote, so every round
+  // trip costs ~150ms+.
+  previewFeatures = ["relationJoins"]
+}
+
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "./ERD.svg"
+}
+
+datasource db {
+  provider = "postgresql"
+}

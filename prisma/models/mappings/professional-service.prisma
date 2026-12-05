@@ -1,0 +1,17 @@
+model ProfessionalService {
+  id             String            @id @default(cuid())
+  professionalId String
+  serviceId      String
+  price          Decimal?          @db.Decimal(10, 2)
+  isAvailable    Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  leads          Lead[]
+  professional   Professional      @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  service        ProfessionService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([professionalId, serviceId])
+  @@index([professionalId])
+  @@index([serviceId])
+  @@index([isAvailable])
+}

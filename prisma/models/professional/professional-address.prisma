@@ -1,0 +1,19 @@
+model ProfessionalAddress {
+  id             String       @id @default(cuid())
+  professionalId String       @unique
+  stateId        String
+  cityId         String
+  localityId     String?
+  addressLine1   String
+  addressLine2   String?
+  landmark       String?
+  pincode        String
+  latitude       Decimal?
+  longitude      Decimal?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  city           City         @relation(fields: [cityId], references: [id])
+  locality       Locality?    @relation(fields: [localityId], references: [id])
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  state          State        @relation(fields: [stateId], references: [id])
+}

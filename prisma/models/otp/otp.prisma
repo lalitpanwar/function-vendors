@@ -1,0 +1,18 @@
+model Otp {
+  id          String     @id @default(cuid())
+  phone       String
+  otpHash     String
+  purpose     OtpPurpose
+  attempts    Int        @default(0)
+  resendCount Int        @default(0)
+  usedAt      DateTime?
+  expiresAt   DateTime
+  verifiedAt  DateTime?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime   @default(now())
+
+  @@index([phone])
+  @@index([purpose])
+  @@index([expiresAt])
+}

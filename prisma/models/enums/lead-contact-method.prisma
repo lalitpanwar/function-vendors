@@ -1,0 +1,4 @@
+enum LeadContactMethod {
+  CALL_NOW
+  CALLBACK
+}

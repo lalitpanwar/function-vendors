@@ -1,0 +1,19 @@
+model Locality {
+  id                       String                    @id @default(cuid())
+  cityId                   String
+  name                     String
+  slug                     String
+  pincode                  String?
+  isActive                 Boolean                   @default(true)
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  employeeAreas            EmployeeArea[]
+  city                     City                      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  addresses                ProfessionalAddress[]
+  professionalServiceAreas ProfessionalServiceArea[]
+
+  @@unique([cityId, slug])
+  @@index([cityId])
+  @@index([pincode])
+  @@index([isActive])
+}

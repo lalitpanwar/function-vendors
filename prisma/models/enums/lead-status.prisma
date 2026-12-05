@@ -1,0 +1,7 @@
+enum LeadStatus {
+  CREATED
+  CONTACTED
+  CONVERTED
+  CANCELLED
+  EXPIRED
+}

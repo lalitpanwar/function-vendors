@@ -1,0 +1,4 @@
+enum VerificationCallType {
+  VIDEO
+  AUDIO
+}
