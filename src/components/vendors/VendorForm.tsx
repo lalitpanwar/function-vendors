@@ -341,7 +341,19 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
             <div className="space-y-1.5">
               <Label htmlFor="description">About the vendor (optional)</Label>
-              <Textarea id="description" rows={3} value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)} placeholder="2-3 lines: what is special, how many years in business" />
+              <Textarea
+                id="description"
+                rows={8}
+                maxLength={1000}
+                value={form.description}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => set("description", e.target.value)}
+                placeholder={"Write a few lines customers will read, for example:
+- What the vendor does best
+- Years in business, past work
+- Anything special (free delivery, night booking, etc.)"}
+                className="min-h-44 resize-y leading-relaxed"
+              />
+              <p className="text-right text-xs tabular-nums text-muted-foreground">{form.description.length}/1000</p>
               <FieldError message={errors.description} />
             </div>
           </Section>
