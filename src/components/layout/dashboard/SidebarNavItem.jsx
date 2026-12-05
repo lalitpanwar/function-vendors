@@ -12,9 +12,14 @@ export default function SidebarNavItem({ item }) {
 
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
+      <SidebarMenuButton
+        asChild
+        isActive={isActive}
+        tooltip={title}
+        className="h-10 gap-3 text-[0.9rem] font-medium data-[active=true]:bg-accent data-[active=true]:font-semibold data-[active=true]:text-primary"
+      >
         <Link href={item.href}>
-          {item.icon && <item.icon className="size-4" />}
+          {item.icon && <item.icon className="size-[18px]" />}
 
           <span>{title}</span>
 

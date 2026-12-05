@@ -46,7 +46,7 @@ const functionOptions = FUNCTIONS.map((value) => ({ value, label: FUNCTION_META[
 function Section({ title, description, children }: { step?: number; title: string; description?: string; children: React.ReactNode }) {
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2.5 text-base">
           {title}
         </CardTitle>

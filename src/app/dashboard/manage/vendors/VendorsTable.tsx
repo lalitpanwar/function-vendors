@@ -252,7 +252,7 @@ export function VendorsTable({ data, canApprove, canVerify }: { data: VendorRow[
         data={rows}
         searchKey="name"
         searchPlaceholder="Search by name..."
-        initialColumnVisibility={{ category: false, area: false }}
+        initialColumnVisibility={{ category: false, area: false, updated: false }}
         actions={
           <Button asChild size="sm">
             <Link href={ROUTES.manage.vendorNew}>

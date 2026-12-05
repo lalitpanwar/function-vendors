@@ -26,16 +26,16 @@ export default function DashboardSidebar({ area, user, permissions = [] }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="h-16 justify-center border-b px-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
               <Link href={AREA_HOME[area] ?? "/"}>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-logo text-white shadow-sm">
+                <div className="flex aspect-square size-9 items-center justify-center rounded-md bg-logo text-white shadow-sm">
                   <Hammer className="size-4 -rotate-12" strokeWidth={2.4} />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold">{SITE_NAME}</span>
+                  <span className="truncate text-lg font-bold tracking-tight">{SITE_NAME}</span>
                   <span className="truncate text-xs text-muted-foreground">
                     {AREA_LABEL[area] ?? ""}
                   </span>
@@ -46,10 +46,10 @@ export default function DashboardSidebar({ area, user, permissions = [] }) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-1 px-2 py-3">
         {navigation.map((group) => (
           <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{group.titleKey ? t(group.titleKey) : group.title}</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{group.titleKey ? t(group.titleKey) : group.title}</SidebarGroupLabel>
 
             <SidebarGroupContent>
               <SidebarMenu>

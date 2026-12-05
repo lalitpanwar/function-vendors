@@ -44,34 +44,15 @@ export function DashboardHeader({ area, user, permissions = [] }) {
 
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b bg-card">
       <div className="flex w-full items-center gap-2 px-4">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mr-2 h-4" />
-        <Breadcrumb className="hidden sm:block">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={AREA_HOME[area] ?? "/"}>
-                  {SITE_NAME}
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    {AREA_LABEL[area]}
-                  </span>
-                </Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <span className="truncate text-sm font-semibold sm:hidden">{currentTitle}</span>
+        
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <Button
-            variant="outline"
-            className="relative h-9 w-9 p-0 sm:w-56 sm:justify-start sm:px-3 sm:py-2"
+        <Button
+          variant="outline"
+          className="relative h-10 w-10 bg-background p-0 font-normal sm:w-80 sm:justify-start sm:px-3 sm:py-2"
             onClick={() => document.dispatchEvent(new CustomEvent("open-command-menu"))}
           >
             <Search className="size-4 shrink-0" />
@@ -81,6 +62,7 @@ export function DashboardHeader({ area, user, permissions = [] }) {
             </kbd>
           </Button>
 
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
 
           {user && (
