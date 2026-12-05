@@ -1,5 +1,8 @@
 import { notFound, redirect } from "next/navigation";
+import { ExternalLink } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { vendorPath } from "@/lib/public-urls";
 import { PageHeader } from "@/components/shared/PageHeader";
 import VendorForm from "@/components/vendors/VendorForm";
 import type { VendorFormState } from "@/components/vendors/types";
@@ -72,7 +75,23 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
-      <PageHeader title={vendor.name} description="Edit this vendor's details." />
+      <PageHeader
+        title={vendor.name}
+        description="Edit this vendor's details."
+        action={
+          vendor.status === "APPROVED" ? (
+            <Button asChild variant="outline" size="sm">
+              <a href={vendorPath(vendor.slug)} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="size-4" /> View on site
+              </a>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled title="Visible on the site once an admin approves it">
+              <ExternalLink className="size-4" /> Not live yet
+            </Button>
+          )
+        }
+      />
       <VendorForm
         mode="edit"
         vendorId={vendor.id}
