@@ -54,6 +54,11 @@ model Vendor {
   description String?
   photos      String[]    // Cloudinary public_id only, never full URLs
   verified    Boolean     @default(false)
+  status      VendorStatus @default(PENDING)   // only APPROVED is public
+  rejectionReason String?
+  createdById String?     // staff who added it
+  approvedById String?    // staff who approved it
+  approvedAt  DateTime?
   plan        Plan        @default(FREE)
   source      String?     // market visit, google maps, venue website, reference
   details     Json        @default("{}")
@@ -96,6 +101,8 @@ enum Area { NANDGRAM SIHANI GHUKNA SEWA_NAGAR PATEL_NAGAR OTHER }
 enum FunctionType { SHAADI SAGAI MUNDAN JAGRAN BHANDARA TEHRVI BIRTHDAY GRIHA_PRAVESH }
 
 enum Plan { FREE FEATURED }
+
+enum VendorStatus { PENDING APPROVED REJECTED }
 ```
 
 ## 5. Category-specific fields (config-driven)
@@ -146,6 +153,16 @@ Build a helper `buildDetailsSchema(category)` that turns this config into a Zod 
 - Every Server Action starts with a session + role check. Server Actions are public POST endpoints, so a page-level check is not enough.
 - Every input goes through Zod before Prisma.
 - After create/update/delete of a vendor, call `revalidatePath` for: the vendor page, its category × area page, its category page and its area page.
+
+### Approval workflow
+
+- Staff with `MANAGE_VENDORS` (e.g. Executive) can add vendors and import the CSV. Everything they create is saved as `PENDING`.
+- Only staff with `APPROVE_VENDORS` (Admin, Super Admin) can set `APPROVED` or `REJECTED` (with a reason). The Server Action must check this permission and ignore any `status` sent by a non-approver.
+- Public pages, sitemap and `generateStaticParams` read only `status = APPROVED`.
+- Admin-created vendors may be saved as `APPROVED` directly.
+- A non-approver can edit only their own `PENDING` or `REJECTED` vendors. Editing makes a `REJECTED` one `PENDING` again.
+- The vendor-join form creates a `PENDING` vendor with no `createdById`.
+- `verified` (checked on the ground) is separate from `status` (allowed to be published).
 
 ### Admin screens, in priority order
 

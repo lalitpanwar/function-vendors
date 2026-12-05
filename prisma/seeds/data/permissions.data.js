@@ -20,15 +20,21 @@ export const permissions = [
     sortOrder: 3,
   },
   {
+    code: "APPROVE_VENDORS",
+    displayName: "Approve Vendors",
+    description: "Approve or reject vendors added by other staff. Only approved vendors go live on the public site.",
+    sortOrder: 4,
+  },
+  {
     code: "VERIFY_VENDORS",
     displayName: "Verify Vendors",
     description: "Toggle the verified flag and the featured plan on a vendor.",
-    sortOrder: 4,
+    sortOrder: 5,
   },
   {
     code: "IMPORT_VENDORS",
     displayName: "Import Vendors",
     description: "Upload the data-collection CSV and insert the rows.",
-    sortOrder: 5,
+    sortOrder: 6,
   },
 ];

@@ -1,0 +1,7 @@
+// Publishing state. Only APPROVED vendors appear on public pages.
+// Staff without APPROVE_VENDORS can only create PENDING vendors.
+enum VendorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

@@ -1,28 +1,37 @@
 model Vendor {
-  id          String         @id @default(cuid())
-  name        String
-  slug        String         @unique
-  category    Category
-  phone       String
-  whatsapp    String?
-  area        Area
-  address     String?
-  serviceArea String[]
-  functions   FunctionType[]
-  description String?
-  photos      String[] // Cloudinary public_id only, never full URLs
-  verified    Boolean        @default(false)
-  plan        Plan           @default(FREE)
-  source      String? // market visit, google maps, venue website, reference
-  details     Json           @default("{}")
-  prices      PriceItem[]
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  category        Category
+  phone           String
+  whatsapp        String?
+  area            Area
+  address         String?
+  serviceArea     String[]
+  functions       FunctionType[]
+  description     String?
+  photos          String[] // Cloudinary public_id only, never full URLs
+  verified        Boolean        @default(false)
+  status          VendorStatus   @default(PENDING)
+  rejectionReason String?
+  createdById     String?
+  createdBy       User?          @relation("VendorCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById    String?
+  approvedBy      User?          @relation("VendorApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt      DateTime?
+  plan            Plan           @default(FREE)
+  source          String? // market visit, google maps, venue website, reference
+  details         Json           @default("{}")
+  prices          PriceItem[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   // The category x area page is the main listing query.
   @@index([category, area])
   @@index([area])
   @@index([verified])
+  @@index([status, category, area])
+  @@index([createdById])
 }
 
 model PriceItem {

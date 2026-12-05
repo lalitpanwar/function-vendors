@@ -7,7 +7,8 @@ import { permissions } from "./data/permissions.data.js";
 const DEFAULT_ROLE_PERMISSIONS = {
   // Everything except MANAGE_ROLES — role/permission management is Super-Admin-only.
   ADMIN: permissions.map((p) => p.code).filter((code) => code !== "MANAGE_ROLES"),
-  // Day-to-day data entry: add/edit vendors and import the sheet.
+  // Data entry: add vendors and import the sheet. Everything they add stays
+  // PENDING until someone with APPROVE_VENDORS approves it.
   EXECUTIVE: ["MANAGE_VENDORS", "IMPORT_VENDORS"],
   // Can mark a vendor verified/featured, nothing else.
   VERIFIER: ["VERIFY_VENDORS"],

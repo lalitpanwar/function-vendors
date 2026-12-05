@@ -1,22 +1,24 @@
 model User {
-  id                     String                 @id @default(cuid())
-  name                   String?
-  avatarUrl              String?
-  avatarPublicId         String?
-  phone                  String                 @unique
-  phoneVerified          Boolean                @default(false)
-  email                  String?                @unique
-  emailVerifiedAt        DateTime?
-  passwordHash           String?
+  id                 String              @id @default(cuid())
+  name               String?
+  avatarUrl          String?
+  avatarPublicId     String?
+  phone              String              @unique
+  phoneVerified      Boolean             @default(false)
+  email              String?             @unique
+  emailVerifiedAt    DateTime?
+  passwordHash       String?
   // Sessions issued before this are rejected (a password change/reset logs
   // the account out everywhere).
-  passwordChangedAt      DateTime?
-  isActive               Boolean                @default(true)
-  registrationSource     RegistrationSource?
-  createdAt              DateTime               @default(now())
-  updatedAt              DateTime               @updatedAt
-  roles                  UserRole[]
-  authTokens             AuthToken[]
+  passwordChangedAt  DateTime?
+  isActive           Boolean             @default(true)
+  registrationSource RegistrationSource?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  roles              UserRole[]
+  authTokens         AuthToken[]
+  vendorsCreated     Vendor[]            @relation("VendorCreatedBy")
+  vendorsApproved    Vendor[]            @relation("VendorApprovedBy")
 
   @@index([isActive])
   @@index([phoneVerified])
