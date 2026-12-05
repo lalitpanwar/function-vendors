@@ -124,6 +124,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   const [priceTab, setPriceTab] = useState<"SERVICE" | "PRODUCT">("SERVICE");
   const [catOpen, setCatOpen] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const addAnother = useRef(false);
 
   const set = <K extends keyof VendorFormState>(key: K, value: VendorFormState[K]) => {
@@ -207,7 +208,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
       setFormError(result.message);
       const failing = Object.keys(fieldErrors).map(stepOfError);
       if (failing.length) setStep(Math.min(...failing));
-      topRef.current?.scrollIntoView({ behavior: "smooth" });
+      toast.error(result.message);
+      setTimeout(() => errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     });
   }
 
@@ -235,6 +237,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   }
 
   const errorCount = Object.keys(errors).length;
+  // First message of every step that has an error, so the person sees what and where.
+  const errorSummary = [...errorSteps].sort().map((stepIndex) => ({ step: stepIndex, message: Object.entries(errors).find(([key]) => stepOfError(key) === stepIndex)?.[1] ?? "" }));
   const summary = useMemo(
     () => [
       { label: "Name, category", done: Boolean(form.name.trim() && form.category) },
@@ -255,16 +259,6 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
       className="space-y-6"
     >
       <div ref={topRef} className="scroll-mt-20" />
-
-      {(formError || errorCount > 0) && (
-        <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertDescription>
-            {formError || "Please fix the errors in the form."}
-            {errorCount > 0 && <span className="block text-xs opacity-80">{errorCount} places need attention: fix the fields marked in red.</span>}
-          </AlertDescription>
-        </Alert>
-      )}
 
       <Stepper steps={steps} current={step} onGo={setStep} />
 
@@ -494,6 +488,28 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           )}
           </div>
       </div>
+
+      {(formError || errorCount > 0) && (
+        <div ref={errorRef} className="mx-auto max-w-4xl scroll-mt-24">
+          <Alert variant="destructive">
+            <TriangleAlert />
+            <AlertDescription className="space-y-1.5">
+              <p className="font-medium">{formError || "Please fix the errors in the form."}</p>
+              {errorSummary.length > 0 && (
+                <ul className="space-y-1 text-sm">
+                  {errorSummary.map((item) => (
+                    <li key={item.step}>
+                      <button type="button" onClick={() => setStep(item.step)} className="text-left underline-offset-2 hover:underline">
+                        <span className="font-medium">{STEP_LABELS[item.step]}:</span> {item.message}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </AlertDescription>
+          </Alert>
+        </div>
+      )}
 
       <div className="mx-auto max-w-4xl rounded-xl border bg-card p-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
