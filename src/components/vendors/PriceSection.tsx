@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { Category, PriceKind } from "@prisma/client";
-import { ChevronsUpDown, Plus, Sparkles, X } from "lucide-react";
+import { Check, MessageSquarePlus, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { proposeCatalogItemAction } from "@/actions/vendor/vendor.actions";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { PRICE_KIND_META } from "@/lib/taxonomy";
 import type { CatalogOption, FormErrors, PriceRowState } from "./types";
 
@@ -26,10 +27,55 @@ type Props = {
   onCatalogAdd: (item: CatalogOption) => void;
 };
 
+const COLS = "md:grid-cols-[minmax(0,1fr)_7rem_7rem_9.5rem_2.25rem]";
+
+function RateRow({
+  row,
+  item,
+  error,
+  onChange,
+  onRemove,
+}: {
+  row: PriceRowState;
+  item: CatalogOption | undefined;
+  error: (field: string) => string | undefined;
+  onChange: (patch: Partial<PriceRowState>) => void;
+  onRemove: () => void;
+}) {
+  const [noteOpen, setNoteOpen] = useState(Boolean(row.note));
+  const invalid = (field: string) => Boolean(error(field));
+  return (
+    <div className="space-y-2 px-3 py-2.5">
+      <div className={cn("grid grid-cols-2 items-center gap-2", COLS)}>
+        <div className="col-span-2 flex min-w-0 items-center gap-2 md:col-span-1">
+          <span className="truncate text-sm font-medium">{item?.name ?? "Item"}</span>
+          {item && !item.isApproved && <Badge variant="outline" className="shrink-0 text-[10px]">pending approval</Badge>}
+        </div>
+        <Input aria-label="Min rate" type="number" inputMode="numeric" min={0} placeholder="Min ₹" value={row.min} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ min: e.target.value })} aria-invalid={invalid("min")} className="h-9" />
+        <Input aria-label="Max rate" type="number" inputMode="numeric" min={0} placeholder="Max ₹" value={row.max} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ max: e.target.value })} aria-invalid={invalid("max")} className="h-9" />
+        <Input aria-label="Unit" list="price-units" placeholder="per function" value={row.unit} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ unit: e.target.value })} aria-invalid={invalid("unit")} className="h-9" />
+        <div className="flex justify-end gap-0.5">
+          <Button type="button" variant="ghost" size="icon" className="size-8" aria-label="Add a note" title="Add a note" onClick={() => setNoteOpen((v) => !v)}>
+            <MessageSquarePlus className={cn("size-4", row.note && "text-primary")} />
+          </Button>
+          <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={`Remove ${item?.name ?? "item"}`} onClick={onRemove}>
+            <X className="size-4" />
+          </Button>
+        </div>
+      </div>
+      {noteOpen && <Input aria-label="Note" value={row.note} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ note: e.target.value })} placeholder="Note, e.g. HD + hairstyle included" className="h-9" />}
+      {(error("catalogItemId") || error("min") || error("max") || error("unit")) && (
+        <p className="text-xs text-destructive">{error("catalogItemId") || error("min") || error("max") || error("unit")}</p>
+      )}
+    </div>
+  );
+}
+
 export function PriceSection({ kind, category, catalog, rows, allRows, errors, onRowsChange, onCatalogAdd }: Props) {
   const meta = PRICE_KIND_META[kind];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
   const [proposing, startProposal] = useTransition();
 
   const options = useMemo(() => catalog.filter((item) => item.category === category && item.kind === kind), [catalog, category, kind]);
@@ -39,11 +85,12 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
   const typed = query.trim();
   const exact = options.some((item) => item.name.toLowerCase() === typed.toLowerCase());
 
-  function add(item: CatalogOption) {
-    onRowsChange([
-      ...rows,
-      { key: crypto.randomUUID(), catalogItemId: item.id, min: "", max: "", unit: item.defaultUnit ?? "", note: "" },
-    ]);
+  const newRow = (item: CatalogOption): PriceRowState => ({ key: crypto.randomUUID(), catalogItemId: item.id, min: "", max: "", unit: item.defaultUnit ?? "", note: "" });
+
+  function addPicked() {
+    const items = available.filter((item) => picked.includes(item.id));
+    if (items.length) onRowsChange([...rows, ...items.map(newRow)]);
+    setPicked([]);
     setOpen(false);
     setQuery("");
   }
@@ -59,45 +106,42 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
       const item = (result as { data: CatalogOption }).data;
       const option: CatalogOption = { id: item.id, category, kind, name: item.name, defaultUnit: item.defaultUnit, isApproved: item.isApproved };
       onCatalogAdd(option);
-      if (!chosen.has(option.id)) add(option);
+      if (!chosen.has(option.id)) onRowsChange([...rows, newRow(option)]);
+      setQuery("");
       toast.success(result.message);
     });
   }
 
-  function update(key: string, patch: Partial<PriceRowState>) {
-    onRowsChange(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
-  }
+  const update = (key: string, patch: Partial<PriceRowState>) => onRowsChange(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold">
-            {meta.label} <span className="font-normal text-muted-foreground">({rows.length})</span>
-          </h3>
-          <p className="text-xs text-muted-foreground">{meta.hint}</p>
-        </div>
+        <p className="text-sm text-muted-foreground">{meta.hint}</p>
 
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={(next: boolean) => { setOpen(next); if (!next) setPicked([]); }}>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" disabled={!category}>
+            <Button type="button" size="sm" disabled={!category}>
               <Plus className="size-4" />
-              Add {meta.single.toLowerCase()}
-              <ChevronsUpDown className="size-3.5 opacity-50" />
+              Add {meta.label.toLowerCase()}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] p-0">
+          <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
             <Command>
-              <CommandInput placeholder={`Search or type a ${meta.single.toLowerCase()}...`} value={query} onValueChange={setQuery} />
-              <CommandList>
-                <CommandEmpty>{typed ? "Not in the list." : "No items left."}</CommandEmpty>
-                <CommandGroup>
-                  {available.map((item) => (
-                    <CommandItem key={item.id} value={item.name} onSelect={() => add(item)}>
-                      <span className="flex-1">{item.name}</span>
-                      {!item.isApproved && <Badge variant="outline">pending</Badge>}
-                    </CommandItem>
-                  ))}
+              <CommandInput placeholder={`Search or type a new ${meta.single.toLowerCase()}...`} value={query} onValueChange={setQuery} />
+              <CommandList className="max-h-72">
+                <CommandEmpty>{typed ? "Not in the list." : "Everything is already added."}</CommandEmpty>
+                <CommandGroup heading={available.length ? "Tick all that apply" : undefined}>
+                  {available.map((item) => {
+                    const on = picked.includes(item.id);
+                    return (
+                      <CommandItem key={item.id} value={item.name} onSelect={() => setPicked((p) => (on ? p.filter((id) => id !== item.id) : [...p, item.id]))}>
+                        <span className={cn("flex size-4 items-center justify-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on && <Check className="size-3" />}</span>
+                        <span className="flex-1">{item.name}</span>
+                        {!item.isApproved && <Badge variant="outline">pending</Badge>}
+                      </CommandItem>
+                    );
+                  })}
                 </CommandGroup>
               </CommandList>
               {typed.length >= 2 && !exact && (
@@ -108,67 +152,53 @@ export function PriceSection({ kind, category, catalog, rows, allRows, errors, o
                   </Button>
                 </div>
               )}
+              <div className="flex items-center justify-between gap-2 border-t p-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPicked(available.map((i) => i.id))} disabled={!available.length}>
+                  Select all
+                </Button>
+                <Button type="button" size="sm" onClick={addPicked} disabled={!picked.length}>
+                  Add {picked.length || ""} selected
+                </Button>
+              </div>
             </Command>
           </PopoverContent>
         </Popover>
       </div>
 
-      {!category && <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">Choose a category first.</p>}
+      {!category && <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Choose a category first.</p>}
       {category && rows.length === 0 && (
-        <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-          No {meta.single.toLowerCase()} added yet. Use &quot;Add {meta.single.toLowerCase()}&quot; above.
+        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          No {meta.label.toLowerCase()} added yet. Use &quot;Add {meta.label.toLowerCase()}&quot; to pick several at once.
         </p>
       )}
 
-      {rows.map((row) => {
-        const item = byId.get(row.catalogItemId);
-        const index = allRows.findIndex((r) => r.key === row.key);
-        const err = (field: string) => errors[`prices.${index}.${field}`];
-        return (
-          <div key={row.key} className="space-y-3 rounded-lg border bg-muted/30 p-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-medium wrap-break-word">{item?.name ?? "Item"}</p>
-                {item && !item.isApproved && <p className="text-xs text-amber-600">Admin approve karega to sabko dikhega</p>}
-                {err("catalogItemId") && <p className="text-sm text-destructive">{err("catalogItemId")}</p>}
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8 shrink-0"
-                aria-label={`Remove ${item?.name ?? "item"}`}
-                onClick={() => onRowsChange(rows.filter((r) => r.key !== row.key))}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <label className="space-y-1 text-xs text-muted-foreground">
-                Min rate (₹)
-                <Input type="number" inputMode="numeric" min={0} value={row.min} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { min: e.target.value })} aria-invalid={Boolean(err("min"))} />
-                {err("min") && <span className="block text-sm text-destructive">{err("min")}</span>}
-              </label>
-              <label className="space-y-1 text-xs text-muted-foreground">
-                Max rate (₹, optional)
-                <Input type="number" inputMode="numeric" min={0} value={row.max} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { max: e.target.value })} aria-invalid={Boolean(err("max"))} />
-                {err("max") && <span className="block text-sm text-destructive">{err("max")}</span>}
-              </label>
-              <label className="col-span-2 space-y-1 text-xs text-muted-foreground">
-                Unit
-                <Input list="price-units" value={row.unit} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { unit: e.target.value })} placeholder="per function" aria-invalid={Boolean(err("unit"))} />
-                {err("unit") && <span className="block text-sm text-destructive">{err("unit")}</span>}
-              </label>
-            </div>
-
-            <label className="block space-y-1 text-xs text-muted-foreground">
-              Note (optional)
-              <Input value={row.note} onChange={(e: React.ChangeEvent<HTMLInputElement>) => update(row.key, { note: e.target.value })} placeholder="e.g. HD + hairstyle included" />
-            </label>
+      {rows.length > 0 && (
+        <div className="overflow-hidden rounded-lg border">
+          <div className={cn("hidden gap-2 border-b bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground md:grid", COLS)}>
+            <span>{meta.single}</span>
+            <span>Min ₹</span>
+            <span>Max ₹</span>
+            <span>Unit</span>
+            <span />
           </div>
-        );
-      })}
+          {/* The list scrolls inside itself, so many rows never make the page endless. */}
+          <div className="max-h-[26rem] divide-y overflow-y-auto">
+            {rows.map((row) => {
+              const index = allRows.findIndex((r) => r.key === row.key);
+              return (
+                <RateRow
+                  key={row.key}
+                  row={row}
+                  item={byId.get(row.catalogItemId)}
+                  error={(field) => errors[`prices.${index}.${field}`]}
+                  onChange={(patch) => update(row.key, patch)}
+                  onRemove={() => onRowsChange(rows.filter((r) => r.key !== row.key))}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

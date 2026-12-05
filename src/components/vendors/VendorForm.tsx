@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 import { COMMON_UNITS, AREA_META, AREAS, CATEGORIES, CATEGORY_META, FUNCTIONS, FUNCTION_META, VENDOR_STATUSES, VENDOR_STATUS_META } from "@/lib/taxonomy";
 import { getCategoryFields } from "@/lib/vendor-fields";
 import { CategoryDetails } from "./CategoryDetails";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PhotoSection } from "./PhotoSection";
 import { PriceSection } from "./PriceSection";
 import { ToggleChips } from "./ToggleChips";
@@ -52,7 +54,7 @@ function Section({ title, description, children }: { step?: number; title: strin
         </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
-      <CardContent className="space-y-5">{children}</CardContent>
+      <CardContent className="space-y-6">{children}</CardContent>
     </Card>
   );
 }
@@ -67,7 +69,7 @@ const STEP_LABELS = ["Vendor", "Contact", "Details", "Rates", "Photos", "Review"
 
 function Stepper({ steps, current, onGo }: { steps: { label: string; done: boolean; error: boolean }[]; current: number; onGo: (index: number) => void }) {
   return (
-    <ol className="mx-auto flex max-w-3xl items-center">
+    <ol className="mx-auto flex max-w-4xl items-center">
       {steps.map((s, index) => (
         <li key={s.label} className={cn("flex items-center", index < steps.length - 1 && "flex-1")}>
           <button
@@ -107,6 +109,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState(0);
+  const [priceTab, setPriceTab] = useState<"SERVICE" | "PRODUCT">("SERVICE");
   const [catOpen, setCatOpen] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const addAnother = useRef(false);
@@ -244,7 +247,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
       <Stepper steps={steps} current={step} onGo={setStep} />
 
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto max-w-4xl space-y-6">
           <div className={step === 0 ? "space-y-6" : "hidden"}>
           <Section step={1} title="Who is the vendor?" description="Business name and what they do.">
             <div className="space-y-1.5">
@@ -361,10 +364,19 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           </div>
 
           <div className={step === 3 ? "space-y-6" : "hidden"}>
-          <Section step={hasDetails ? 5 : 4} title="Services, products and rates" description="Pick from this category's list, then enter the rate. If something is missing, you can add it.">
+          <Section step={hasDetails ? 5 : 4} title="Services, products and rates" description="Tick everything this vendor offers, then fill the rate for each. Missing item? Type it in the picker.">
+            <Tabs value={priceTab} onValueChange={(v: string) => setPriceTab(v as "SERVICE" | "PRODUCT")}>
+              <TabsList>
+                <TabsTrigger value="SERVICE" className="gap-2 px-4">Services <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px]">{serviceRows.length}</Badge></TabsTrigger>
+                <TabsTrigger value="PRODUCT" className="gap-2 px-4">Products <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px]">{productRows.length}</Badge></TabsTrigger>
+              </TabsList>
+              <TabsContent value="SERVICE" className="pt-2">
             <PriceSection kind="SERVICE" category={form.category} catalog={catalog} rows={serviceRows} allRows={form.prices} errors={errors} onRowsChange={(rows) => setRows("SERVICE", rows)} onCatalogAdd={(item) => setCatalog((prev) => [...prev, item])} />
-            <div className="border-t" />
+              </TabsContent>
+              <TabsContent value="PRODUCT" className="pt-2">
             <PriceSection kind="PRODUCT" category={form.category} catalog={catalog} rows={productRows} allRows={form.prices} errors={errors} onRowsChange={(rows) => setRows("PRODUCT", rows)} onCatalogAdd={(item) => setCatalog((prev) => [...prev, item])} />
+              </TabsContent>
+            </Tabs>
             <FieldError message={errors.prices} />
             <datalist id="price-units">
               {COMMON_UNITS.map((unit) => (
@@ -454,7 +466,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
       </div>
 
       <div className="sticky bottom-0 z-30 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
           <div className="flex gap-2">
             {step > 0 ? (
               <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
