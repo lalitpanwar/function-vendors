@@ -11,6 +11,10 @@ const PRESETS = {
   thumb: "c_fill,g_auto,w_400,h_400,q_auto,f_auto",
   /** Wide card / hero image. */
   card: "c_fill,g_auto,w_800,h_500,q_auto,f_auto",
+  /** Vendor page cover: same 8:5 shape as the box (no second crop), sharp on high-density screens. */
+  cover: "c_fill,g_auto,w_1600,h_1000,q_auto:good,f_auto",
+  /** Small thumbnail in the full-screen viewer's strip. */
+  strip: "c_fill,g_auto,w_160,h_120,q_auto,f_auto",
   /** Round profile photo, centred on the face. */
   avatar: "c_fill,g_face,w_256,h_256,q_auto,f_auto",
   /** Full-size viewer. */

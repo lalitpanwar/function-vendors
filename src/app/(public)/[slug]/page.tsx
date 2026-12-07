@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const name = CATEGORY_META[category].hi;
   return {
     title: `${name} - घूकना, नंदग्राम, सिहानी | ${SITE_NAME}`,
-    description: `${name} के वेंडर: रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल या WhatsApp करें।`,
+    description: `${name} के वेंडर: रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल करें।`,
     alternates: { canonical: categoryPath(category) },
   };
 }

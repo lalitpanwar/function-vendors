@@ -71,7 +71,7 @@ export async function seedDemoVendors(prisma) {
           functions: DEMO_FUNCTIONS[n],
           description: "Demo vendor, sirf test ke liye. Asli business nahi hai.",
           source: DEMO_SOURCE,
-          details: DEMO_DETAILS[category]?.[n] ?? {},
+          details: { ...(DEMO_DETAILS[category]?.[n] ?? {}), since: [2012, 2018, 2021][(categoryIndex + n) % 3] },
           verified: n !== 2,
           plan: n === 1 ? "FEATURED" : "FREE",
           status: "APPROVED",

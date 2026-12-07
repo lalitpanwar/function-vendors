@@ -18,7 +18,7 @@ export function VendorCard({ vendor }: { vendor: VendorCardData }) {
         category: vendor.category,
         area: vendor.area,
         verified: vendor.verified,
-        avatar: cloudinaryUrl(vendor.profilePhoto ?? vendor.photos[0], "avatar"),
+        cover: cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "card"),
         food,
         from: lowest != null ? rupees(lowest) : null,
       }}

@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
-import { AvatarTick } from "@/components/public/ui";
 import { VegMark } from "@/components/public/VegMark";
 import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
 import type { Area, Category } from "@prisma/client";
@@ -13,7 +12,8 @@ export type VendorTileData = {
   category: Category;
   area: Area;
   verified: boolean;
-  avatar: string | null;
+  /** Wide photo of the vendor's work (profile photo only if there is none). */
+  cover: string | null;
   /** "₹8,000" - lowest rate, already formatted. */
   from: string | null;
   /** Food marks for catering vendors (veg / non-veg). */
@@ -25,22 +25,23 @@ export function VendorTile({ vendor }: { vendor: VendorTileData }) {
   const Icon = CATEGORY_ICONS[vendor.category];
   return (
     <Link href={`/vendor/${vendor.slug}`} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-colors hover:border-primary">
-      <div className="flex items-center gap-4 p-4 sm:p-5">
-        <span className="relative shrink-0">
-          <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-accent sm:size-20">
-            {vendor.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={vendor.avatar} alt={vendor.name} loading="lazy" className="size-full object-cover" />
-            ) : (
-              <Icon className="size-7 text-ink/50" />
-            )}
+      {/* A wide photo, not a circle: halls, bands and card samples are unreadable when cropped round. */}
+      <div className="relative flex aspect-[8/5] items-center justify-center overflow-hidden bg-accent">
+        {vendor.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={vendor.cover} alt={vendor.name} loading="lazy" className="size-full object-cover" />
+        ) : (
+          <Icon strokeWidth={1.2} className="size-14 text-ink/30" />
+        )}
+        {vendor.verified && (
+          <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700">
+            <BadgeCheck className="size-3.5" /> जाँचा हुआ
           </span>
-          {vendor.verified && <AvatarTick />}
-        </span>
-        <div className="min-w-0 space-y-0.5">
-          <h3 className="line-clamp-2 font-display text-base leading-snug font-bold text-ink group-hover:text-primary sm:text-lg">{vendor.name}</h3>
-          <p className="truncate text-sm font-medium text-[#374151]">{CATEGORY_META[vendor.category].hi}</p>
-        </div>
+        )}
+      </div>
+      <div className="space-y-0.5 p-4 sm:px-5">
+        <h3 className="line-clamp-2 font-display text-base leading-snug font-bold text-ink group-hover:text-primary sm:text-lg">{vendor.name}</h3>
+        <p className="truncate text-sm font-medium text-[#374151]">{CATEGORY_META[vendor.category].hi}</p>
       </div>
       <p className="flex items-center gap-1.5 border-t px-4 py-2.5 text-sm text-muted-foreground sm:px-5">
         <MapPin className="size-4 shrink-0" />

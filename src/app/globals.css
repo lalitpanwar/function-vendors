@@ -348,3 +348,21 @@
 body:has(.public-site) {
   background-color: #ffffff;
 }
+
+/* BackToTop is mounted in the root layout, outside .public-site: give it the public palette there.
+   Quiet on purpose, so it does not compete with the call button or a support chat. */
+body:has(.public-site) .back-to-top {
+  background-color: #ffffff;
+  border-color: #d4d4d8;
+  color: #141414;
+}
+body:has(.public-site) .back-to-top:hover {
+  background-color: #f4f4f6;
+}
+
+/* Keep it above the vendor page's fixed call bar (phones and tablets). */
+@media (max-width: 1023px) {
+  body:has(.call-bar) {
+    --floating-bottom: 4.5rem;
+  }
+}

@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const path = listingPath(found.area, found.category);
   return {
     title: `${name} - रेट और फोन नंबर | ${SITE_NAME}`,
-    description: `${name}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। सीधे कॉल या WhatsApp करें।`,
+    description: `${name}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। सीधे कॉल करें।`,
     alternates: { canonical: path },
     // A page with no live vendor is thin: keep it out of search results.
     ...(vendors.length === 0 && { robots: { index: false, follow: true } }),
@@ -68,7 +68,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       ? [
           {
             question: `${areaName} में ${categoryName} का रेट कितना है?`,
-            answer: `${rates.map((r) => `${r.name}: ${rupees(r.min)}${r.max > r.min ? ` से ${rupees(r.max)}` : ""} ${r.unit}`).join("; ")}। यह रेट यहाँ जुड़े ${vendors.length} वेंडर के हिसाब से है। पक्का रेट वेंडर से फोन पर पूछ लें।`,
+            answer: `${rates.map((r) => `${r.name}: ${rupees(r.min)}${r.max > r.min ? ` से ${rupees(r.max)}` : ""} ${r.unit}`).join("; ")}। यह रेट यहाँ जुड़े ${vendors.length} वेंडर के हिसाब से है। अंतिम रेट वेंडर से फोन पर पूछ लें।`,
           },
         ]
       : []),
@@ -76,7 +76,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       ? [
           {
             question: `${areaName} में कितने ${categoryName} वेंडर मिलेंगे?`,
-            answer: `अभी ${vendors.length} वेंडर जुड़े हैं। हर वेंडर के साथ फोन नंबर और WhatsApp दिया है।`,
+            answer: `अभी ${vendors.length} वेंडर जुड़े हैं। हर वेंडर के साथ फोन नंबर दिया है।`,
           },
         ]
       : []),
@@ -105,7 +105,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
         title={`${areaName} में ${categoryName}`}
         subtitle={
           vendors.length > 0
-            ? `${areaName} और आसपास के ${vendors.length} ${categoryName} वेंडर। रेट देखें और सीधे कॉल या WhatsApp करें।`
+            ? `${areaName} और आसपास के ${vendors.length} ${categoryName} वेंडर। रेट देखें और सीधे कॉल करें।`
             : `${areaName} में ${categoryName} के वेंडर जल्द जुड़ेंगे।`
         }
       />

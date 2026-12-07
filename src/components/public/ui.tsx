@@ -1,45 +1,35 @@
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/** Round green tick sitting on the rim of a round photo. Put it inside a `relative` wrapper the size of the photo. */
-export function AvatarTick({ className }: { className?: string }) {
+export type Crumb = { label: string; href?: string };
+
+/** The one breadcrumb of the public site: small quiet text, no band behind it. */
+export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
-    <span
-      title="Verified"
-      className={cn(
-        "absolute top-[85.36%] left-[85.36%] flex aspect-square w-[clamp(14px,20%,28px)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600 text-white ring-2 ring-white",
-        className,
-      )}
-    >
-      <BadgeCheck className="size-[70%]" strokeWidth={2.5} />
-      <span className="sr-only">Verified</span>
-    </span>
+    <nav aria-label="breadcrumb" className="text-xs text-muted-foreground">
+      {crumbs.map((crumb, index) => (
+        <span key={crumb.label}>
+          {index > 0 && <span className="mx-1.5 opacity-50">/</span>}
+          {crumb.href ? (
+            <Link href={crumb.href} className="hover:text-ink hover:underline">
+              {crumb.label}
+            </Link>
+          ) : (
+            <span>{crumb.label}</span>
+          )}
+        </span>
+      ))}
+    </nav>
   );
 }
 
-export type Crumb = { label: string; href?: string };
-
-/** Soft blue band at the top of every listing page: breadcrumbs, icon, title, subtitle, optional extra content. */
+/** Band at the top of every listing page: breadcrumbs, icon, title, subtitle, optional extra content. */
 export function PageHero({ crumbs, icon, title, subtitle, children }: { crumbs: Crumb[]; icon?: React.ReactNode; title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
     <section className="border-b bg-white">
-      <div className="mx-auto max-w-6xl space-y-4 px-4 pt-4 pb-8 sm:pt-6 sm:pb-10">
-        <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-          {crumbs.map((crumb, index) => (
-            <span key={crumb.label}>
-              {index > 0 && <span className="mx-1.5">/</span>}
-              {crumb.href ? (
-                <Link href={crumb.href} className="hover:text-primary hover:underline">
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-foreground">{crumb.label}</span>
-              )}
-            </span>
-          ))}
-        </nav>
+      <div className="mx-auto max-w-6xl space-y-4 px-4 pt-4 pb-8 sm:pb-10">
+        <Breadcrumbs crumbs={crumbs} />
         <div className="flex items-start gap-4">
           {icon}
           <div className="min-w-0 space-y-2">

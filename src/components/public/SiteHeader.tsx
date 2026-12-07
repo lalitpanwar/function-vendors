@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Store } from "lucide-react";
 
+import { MobileMenu } from "@/components/public/MobileMenu";
 import { btn } from "@/components/public/ui";
 import { SITE_NAME } from "@/lib/seo";
 
@@ -33,6 +34,7 @@ export function SiteHeader() {
           <Link href="/vendor-join" className={`${btn.base} bg-ink text-white hover:bg-black h-10 px-4 text-sm`}>
             वेंडर बनें
           </Link>
+          <MobileMenu />
         </div>
       </div>
     </header>

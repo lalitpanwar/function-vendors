@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
-export type GalleryImage = { id: string; thumb: string; large: string };
+export type GalleryImage = { id: string; thumb: string; large: string; strip: string };
 
-/** Photo grid; a tap opens a lightbox with arrows, keyboard (←/→/Esc) and swipe. */
+/** Photo mosaic; a tap opens a lightbox with arrows, keyboard (←/→/Esc) and swipe. */
 export function Gallery({ images, name }: { images: GalleryImage[]; name: string }) {
   const [current, setCurrent] = useState<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -33,22 +33,36 @@ export function Gallery({ images, name }: { images: GalleryImage[]; name: string
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {images.map((image, index) => (
-          <li key={image.id} className="aspect-[4/3] overflow-hidden rounded-lg bg-muted">
-            <button type="button" onClick={() => setCurrent(index)} className="block size-full cursor-zoom-in" aria-label={`${name} फोटो ${index + 1} बड़ी करें`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.thumb} alt={`${name} फोटो ${index + 1}`} loading={index < 6 ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-300 hover:scale-105" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* Only what is on screen is downloaded: one cover on phones, three tiles from sm up.
+          Every other photo is fetched when the viewer reaches it. */}
+      <div className="relative">
+        <ul className={`grid gap-2 sm:h-[420px] ${count >= 3 ? "sm:grid-cols-[2fr_1fr] sm:grid-rows-2" : count === 2 ? "sm:grid-cols-2" : ""}`}>
+          {images.slice(0, 3).map((image, index) => (
+            <li
+              key={image.id}
+              className={`min-h-0 overflow-hidden rounded-2xl bg-muted ${index === 0 ? `aspect-[4/3] sm:aspect-auto ${count >= 3 ? "sm:row-span-2" : ""}` : "hidden sm:block"}`}
+            >
+              <button type="button" onClick={() => setCurrent(index)} className="block size-full cursor-zoom-in" aria-label={`${name} फोटो ${index + 1} बड़ी करें`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={index === 0 ? image.large : image.thumb} alt={`${name} फोटो ${index + 1}`} fetchPriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} className="size-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        {count > 1 && (
+          <button type="button" onClick={() => setCurrent(window.matchMedia("(min-width: 640px)").matches ? 0 : 1)} className="absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-ink">
+            <Images className="size-4" />
+            <span className="sm:hidden">+{count - 1} और फोटो</span>
+            <span className="hidden sm:inline">सभी {count} फोटो</span>
+          </button>
+        )}
+      </div>
 
       <Dialog open={current !== null} onOpenChange={(open: boolean) => !open && setCurrent(null)}>
         <DialogContent
           showCloseButton={false}
-          className="flex h-[92dvh] max-w-[96vw] flex-col gap-0 border-0 bg-black/95 p-0 text-white sm:max-w-6xl"
-          onTouchStart={(e: React.TouchEvent) => (touchX.current = e.touches[0].clientX)}
+          className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-black p-0 text-white ring-0 sm:max-w-none"
+          onTouchStart={(e: React.TouchEvent) => (touchX.current = (e.target as HTMLElement).closest("ul") ? null : e.touches[0].clientX)}
           onTouchEnd={(e: React.TouchEvent) => {
             if (touchX.current === null) return;
             const dx = e.changedTouches[0].clientX - touchX.current;
@@ -66,7 +80,7 @@ export function Gallery({ images, name }: { images: GalleryImage[]; name: string
             </button>
           </div>
 
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4">
+          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2">
             {current !== null && (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={images[current].id} src={images[current].large} alt={`${name} फोटो ${current + 1}`} className="max-h-full max-w-full object-contain" />
@@ -82,6 +96,26 @@ export function Gallery({ images, name }: { images: GalleryImage[]; name: string
               </>
             )}
           </div>
+
+          {count > 1 && (
+            <ul className="flex shrink-0 gap-2 overflow-x-auto px-4 py-3 [justify-content:safe_center]">
+              {images.map((image, index) => (
+                <li key={image.id} className="shrink-0">
+                  <button
+                    type="button"
+                    ref={index === current ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
+                    onClick={() => setCurrent(index)}
+                    aria-label={`फोटो ${index + 1}`}
+                    aria-current={index === current}
+                    className={`block h-14 w-20 overflow-hidden rounded-md border-2 transition-opacity sm:h-16 sm:w-24 ${index === current ? "border-white" : "border-transparent opacity-50 hover:opacity-100"}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image.strip} alt="" loading="lazy" className="size-full object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </DialogContent>
       </Dialog>
     </>

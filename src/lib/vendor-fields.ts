@@ -124,12 +124,17 @@ export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
   ],
 };
 
-/** Asked for every category: customers trust a vendor who has been around. Shown as "2015 से · 11 साल". */
-const commonFields: FieldDef[] = [{ key: "since", label: "Working since (year)", hi: "कब से", hint: "The year the business started, e.g. 2015", tile: 2, type: "number", min: 1950, max: 2100, year: true }];
+/**
+ * Asked for every category: customers trust a vendor who has been around. Shown as "10 साल (2016 से)".
+ * A marriage hall is a place, so there it asks how old the hall is. tile 0: first after the rate.
+ */
+const since = { key: "since", tile: 0, type: "number", min: 1950, max: 2100, year: true } as const;
+const experienceField: FieldDef = { ...since, label: "Working since (year)", hi: "काम का अनुभव", hint: "The year the business started, e.g. 2015" };
+const hallAgeField: FieldDef = { ...since, label: "Hall running since (year)", hi: "हॉल कब से है", hint: "The year the hall opened, e.g. 2015" };
 
 export function getCategoryFields(category: Category | "" | undefined): FieldDef[] {
   if (!category) return [];
-  return [...(categoryFields[category] ?? []), ...commonFields];
+  return [...(categoryFields[category] ?? []), category === "MARRIAGE_HALL" ? hallAgeField : experienceField];
 }
 
 const emptyToUndefined = (value: unknown) =>

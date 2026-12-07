@@ -67,7 +67,7 @@ export function BackToTop() {
       // Without a bar on screen the offset falls back to the phone's safe area.
       style={{ bottom: `calc(var(${FLOATING_BOTTOM_VAR}, env(safe-area-inset-bottom, 0px)) + 1rem)` }}
       className={cn(
-        "fixed right-4 z-30 flex size-11 items-center justify-center rounded-full border border-brand-line bg-card text-brand shadow-lg shadow-black/10 transition-all duration-200 hover:bg-brand hover:text-white focus-visible:ring-4 focus-visible:ring-brand/25 focus-visible:outline-none print:hidden sm:right-6 sm:size-12",
+        "back-to-top fixed right-4 z-30 flex size-11 items-center justify-center rounded-full border border-brand-line bg-card text-brand shadow-lg shadow-black/10 transition-all duration-200 hover:bg-brand hover:text-white focus-visible:ring-4 focus-visible:ring-brand/25 focus-visible:outline-none print:hidden sm:right-6 sm:size-12",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
