@@ -1,5 +1,6 @@
 import { VendorTile } from "@/components/public/VendorTile";
 import { cloudinaryUrl } from "@/lib/cloudinary-image";
+import { getCategoryFields } from "@/lib/vendor-fields";
 import { rupees } from "@/lib/public-urls";
 import type { VendorCardData } from "@/repositories/vendor/public.repository";
 
@@ -11,6 +12,12 @@ export function VendorCard({ vendor, eager }: { vendor: VendorCardData; eager?: 
   const food = Array.isArray(foodValues)
     ? ([foodValues.includes("veg") && "veg", foodValues.includes("non_veg") && "nonveg"].filter(Boolean) as ("veg" | "nonveg")[])
     : [];
+  const venue = (vendor.details as Record<string, unknown> | null)?.venueType;
+  const venueField = getCategoryFields(vendor.category).find((field) => field.key === "venueType");
+  const kind =
+    venueField?.type === "multi" && Array.isArray(venue)
+      ? venueField.options.filter((option) => venue.includes(option.value)).map((option) => option.hi).join(", ")
+      : "";
   return (
     <VendorTile
       eager={eager}
@@ -18,6 +25,7 @@ export function VendorCard({ vendor, eager }: { vendor: VendorCardData; eager?: 
         slug: vendor.slug,
         name: vendor.name,
         category: vendor.category,
+        kind: kind || undefined,
         area: vendor.area,
         verified: vendor.verified,
         cover: cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "card"),

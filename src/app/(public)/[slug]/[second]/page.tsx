@@ -12,7 +12,7 @@ import { summarizeRates } from "@/lib/rate-summary";
 import { breadcrumbSchema, faqSchema, itemListSchema } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
-import { AREA_META, CATEGORY_META, AREAS } from "@/lib/taxonomy";
+import { AREA_META, CATEGORY_META, AREAS, VENUE_WORDS } from "@/lib/taxonomy";
 import { listLivePairs, listLiveVendors, countLiveByAreaInCategory } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
@@ -46,8 +46,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const name = `${AREA_META[found.area].hi} में ${CATEGORY_META[found.category].hi}`;
   const path = listingPath(found.area, found.category);
   return buildMetadata({
-    title: `${name} - रेट और फोन नंबर`,
-    description: `${name}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। रेट की तुलना करें और सीधे कॉल करें।`,
+    title: found.category === "MARRIAGE_HALL" ? `${AREA_META[found.area].hi} में मैरिज होम, बैंक्वेट, लॉन - रेट` : `${name} - रेट और फोन नंबर`,
+    description: `${name}${found.category === "MARRIAGE_HALL" ? ` (${VENUE_WORDS})` : ""}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। रेट की तुलना करें और सीधे कॉल करें।`,
     path,
     // A page with no live vendor is thin: keep it out of search results.
     noindex: vendors.length === 0,
@@ -106,7 +106,9 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
         }
         title={`${areaName} में ${categoryName}`}
         subtitle={
-          vendors.length > 0
+          category === "MARRIAGE_HALL" && vendors.length > 0
+            ? `${areaName} और आसपास के ${VENUE_WORDS}। रेट देखें और सीधे कॉल करें।`
+            : vendors.length > 0
             ? `${areaName} और आसपास के ${vendors.length} ${categoryName} वेंडर। रेट देखें और सीधे कॉल करें।`
             : `${areaName} में ${categoryName} के वेंडर जल्द जुड़ेंगे।`
         }

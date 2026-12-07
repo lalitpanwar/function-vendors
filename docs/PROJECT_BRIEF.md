@@ -138,7 +138,7 @@ export type FieldDef =
 export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
   MARRIAGE_HALL: [
     { key: "capacity", label: "Kitne log", type: "number" },
-    { key: "venueType", label: "Venue", type: "multi", options: ["Hall", "Lawn", "Farm house"] },
+    { key: "venueType", label: "Venue", type: "multi", options: ["Marriage home", "Banquet hall", "Lawn", "Farm house", "Dharamshala"] }, // all venues share this category, see VENUE_GUIDE.md
     { key: "hasAC", label: "AC hai", type: "boolean" },
     { key: "outsideCatering", label: "Bahar ka halwai allowed", type: "boolean" },
     { key: "outsideDecor", label: "Bahar ka decorator allowed", type: "boolean" },
@@ -150,7 +150,7 @@ export const categoryFields: Partial<Record<Category, FieldDef[]>> = {
     { key: "items", label: "Saman", type: "multi", options: ["Chairs", "Shamiyana", "Cooler", "Gadde", "Stage", "Bartan"] },
   ],
   HALWAI: [
-    { key: "foodType", label: "Khana", type: "multi", options: ["Veg", "Non-veg", "Bina pyaaz-lahsun"] },
+    { key: "foodType", label: "Khana", type: "multi", options: ["Veg", "Non-veg"] },
     { key: "minPlates", label: "Kam se kam plate", type: "number" },
   ],
   WATER_SUPPLIER: [

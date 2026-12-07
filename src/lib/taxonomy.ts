@@ -10,7 +10,7 @@ import type { Area, Category, FunctionType, PriceKind, VendorStatus } from "@pri
 type Meta = { slug: string; label: string; hi: string };
 
 export const CATEGORY_META = {
-  MARRIAGE_HALL: { slug: "marriage-hall", label: "Marriage Hall", hi: "मैरिज हॉल" },
+  MARRIAGE_HALL: { slug: "marriage-hall", label: "Wedding Venue", hi: "शादी की जगह" },
   TENT_HOUSE: { slug: "tent-house", label: "Tent House", hi: "टेंट हाउस" },
   HALWAI: { slug: "halwai", label: "Halwai / Catering", hi: "हलवाई" },
   DJ_BAND_DHOL: { slug: "dj-band-dhol", label: "DJ / Band / Dhol", hi: "डीजे, बैंड, ढोल" },
@@ -28,6 +28,9 @@ export const CATEGORY_META = {
   CARD_PRINTING: { slug: "card-printing", label: "Card Printing", hi: "कार्ड प्रिंटिंग" },
   OTHER: { slug: "other", label: "Other", hi: "अन्य" },
 } satisfies Record<Category, Meta>;
+
+/** The words people use for a wedding venue: shown under the category name, used in search and SEO. */
+export const VENUE_WORDS = "मैरिज होम, बैंक्वेट हॉल, लॉन, फार्म हाउस";
 
 export const AREA_META = {
   NANDGRAM: { slug: "nandgram", label: "Nandgram", hi: "नंदग्राम" },

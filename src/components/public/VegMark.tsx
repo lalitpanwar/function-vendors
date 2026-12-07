@@ -10,7 +10,7 @@ export function VegMark({ kind, className = "" }: { kind: "veg" | "nonveg"; clas
 
 /** Renders food-type text ("शाकाहारी, नॉन-वेज, ...") with a mark before the veg / non-veg parts. */
 export function FoodTypeText({ text }: { text: string }) {
-  const parts = text.replace("bina_pyaaz_lahsun", "बिना प्याज़-लहसुन").split(",").map((part) => part.trim()).filter(Boolean);
+  const parts = text.split(",").map((part) => part.trim()).filter(Boolean);
   return (
     <span className="flex flex-wrap gap-x-4 gap-y-1">
       {parts.map((part) => {

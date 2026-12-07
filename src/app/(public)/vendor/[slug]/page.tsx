@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ReportLink } from "@/components/public/ReportLink";
 import { notFound } from "next/navigation";
-import { ArrowDown, BadgeCheck, MapPin, PartyPopper, Phone, ShieldCheck } from "lucide-react";
+import { ArrowDown, BadgeCheck, Check, ChevronDown, MapPin, PartyPopper, Phone, ShieldCheck, X } from "lucide-react";
 
 import { ContactButton, ProfileQrButton } from "@/components/public/ContactButtons";
 import { Breadcrumbs } from "@/components/public/ui";
@@ -14,10 +14,14 @@ import { ReadMore } from "@/components/public/ReadMore";
 import { ShowMoreRows } from "@/components/public/ShowMoreRows";
 import { SITE_URL } from "@/lib/site-url";
 
+import { hallInfo } from "@/lib/hall-info";
+import { VenueKinds } from "@/components/public/VenueKinds";
+import { Occasions } from "@/components/public/Occasions";
+import { vendorFaq } from "@/lib/vendor-faq";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { categoryPath, listingPath, rupees, vendorPath } from "@/lib/public-urls";
 import { cloudinaryUrl } from "@/lib/cloudinary-image";
-import { breadcrumbSchema, localBusinessSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, localBusinessSchema } from "@/lib/schema";
 import { clampText, SITE_NAME, buildMetadata } from "@/lib/seo";
 import { AREA_META, CATEGORY_META, FUNCTION_META, PRICE_KIND_META } from "@/lib/taxonomy";
 import { FoodTypeText } from "@/components/public/VegMark";
@@ -88,6 +92,9 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
     .map((kind) => ({ kind, items: vendor.prices.filter((price) => price.catalogItem.kind === kind) }))
     .filter((section) => section.items.length > 0);
 
+  const hall = vendor.category === "MARRIAGE_HALL" ? hallInfo(vendor.details as Record<string, unknown>) : null;
+  const venueType = hall ? (vendor.details as Record<string, unknown>).venueType : null;
+  const venueKinds = Array.isArray(venueType) ? (venueType as string[]) : [];
   const lowest = vendor.prices.length ? Math.min(...vendor.prices.map((p) => p.min)) : null;
   const photoIds = vendor.photos.length > 0 ? vendor.photos : vendor.profilePhoto ? [vendor.profilePhoto] : [];
   const gallery = photoIds.flatMap((id) => {
@@ -107,6 +114,14 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
     { label: "शुरुआती रेट", value: lowest != null ? rupees(lowest) : "फोन पर पूछें", food: false },
     ...tileRows.map((row) => ({ label: row.label, value: row.text, food: row.key === "foodType" })),
   ];
+
+  const faq = vendorFaq({
+    category: vendor.category,
+    details: vendor.details as Record<string, unknown>,
+    rows: details,
+    lowest: lowest != null ? rupees(lowest) : null,
+    areas: serviceAreas.map((area) => AREA_META[area].hi),
+  });
 
   return (
     <main className="bg-[#e9ecf2] pb-28 lg:pb-12">
@@ -203,6 +218,19 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
             </div>
           )}
 
+          {hall && hall.facilities.length > 0 && (
+            <Section title="हॉल की सुविधाएँ">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-3">
+                {hall.facilities.map((item) => (
+                  <li key={item.label} className={item.yes ? "flex items-start gap-2 font-medium text-ink" : "flex items-start gap-2 text-muted-foreground"}>
+                    {item.yes ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <X className="mt-0.5 size-4 shrink-0 text-red-600" />}
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
           {sections.map((section) => (
             <Section key={section.kind} title={`${PRICE_KIND_META[section.kind].hi} और रेट`} count={`${section.items.length}`}>
               <ul className="divide-y">
@@ -226,9 +254,38 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
             </Section>
           ))}
 
+          {vendor.functions.length > 0 && (
+            <Section title="किस फंक्शन के लिए सही">
+              <Occasions items={vendor.functions.map((fn) => FUNCTION_META[fn].hi)} />
+            </Section>
+          )}
+
+          {venueKinds.length > 0 && (
+            <Section title="यह किस तरह की जगह है">
+              <VenueKinds only={venueKinds} />
+            </Section>
+          )}
+
           {vendor.description && (
             <Section id="about" title={`${vendor.name} के बारे में`}>
               <ReadMore text={vendor.description} />
+            </Section>
+          )}
+
+          {faq.length > 0 && (
+            <Section title="अक्सर पूछे जाने वाले सवाल">
+              <JsonLd data={faqSchema(faq)} />
+              <div className="divide-y">
+                {faq.map((item) => (
+                  <details key={item.question} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                      {item.question}
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className="pb-3.5 text-[#374151]">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
             </Section>
           )}
 

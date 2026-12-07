@@ -12,6 +12,8 @@ export type VendorTileData = {
   category: Category;
   area: Area;
   verified: boolean;
+  /** Shown instead of the category name, e.g. "बैंक्वेट हॉल, लॉन". */
+  kind?: string;
   /** Wide photo of the vendor's work (profile photo only if there is none). */
   cover: string | null;
   /** "₹8,000" - lowest rate, already formatted. */
@@ -41,7 +43,7 @@ export function VendorTile({ vendor, eager }: { vendor: VendorTileData; eager?: 
       </div>
       <div className="space-y-0.5 p-4 sm:px-5">
         <h3 className="line-clamp-2 font-display text-base leading-snug font-bold text-ink group-hover:text-primary sm:text-lg">{vendor.name}</h3>
-        <p className="truncate text-sm font-medium text-[#374151]">{CATEGORY_META[vendor.category].hi}</p>
+        <p className="truncate text-sm font-medium text-[#374151]">{vendor.kind ?? CATEGORY_META[vendor.category].hi}</p>
       </div>
       <p className="flex items-center gap-1.5 border-t px-4 py-2.5 text-sm text-muted-foreground sm:px-5">
         <MapPin className="size-4 shrink-0" />

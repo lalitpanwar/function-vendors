@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { VenueKinds } from "@/components/public/VenueKinds";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { VendorCard } from "@/components/public/VendorCard";
@@ -10,7 +11,7 @@ import { VendorGrid } from "@/components/public/VendorTile";
 import { categoryFromSlug, categoryPath, listingPath } from "@/lib/public-urls";
 import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
-import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
+import { AREA_META, AREAS, CATEGORIES, CATEGORY_META, VENUE_WORDS } from "@/lib/taxonomy";
 import { countLiveByAreaInCategory, listLiveVendors } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
@@ -27,8 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!category) return {};
   const name = CATEGORY_META[category].hi;
   return buildMetadata({
-    title: `${name} - घूकना, नंदग्राम, सिहानी`,
-    description: `गाज़ियाबाद के घूकना, नंदग्राम, सिहानी में ${name} के वेंडर, रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल करें।`,
+    // People search for the venue words, not the category name.
+    title: category === "MARRIAGE_HALL" ? "शादी के लिए मैरिज होम, बैंक्वेट हॉल, लॉन - गाज़ियाबाद" : `${name} - घूकना, नंदग्राम, सिहानी`,
+    description: `गाज़ियाबाद के घूकना, नंदग्राम, सिहानी में ${category === "MARRIAGE_HALL" ? VENUE_WORDS : name} के वेंडर, रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल करें।`,
     path: categoryPath(category),
   });
 }
@@ -54,7 +56,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
           </span>
         }
         title={name}
-        subtitle={vendors.length > 0 ? `${vendors.length} वेंडर। अपना इलाका चुनें या नीचे सब देखें।` : "इस कैटेगरी के वेंडर जल्द जुड़ेंगे।"}
+        subtitle={category === "MARRIAGE_HALL" ? `${VENUE_WORDS}। शादी और हर फंक्शन के लिए ${vendors.length} जगह।` : vendors.length > 0 ? `${vendors.length} वेंडर। अपना इलाका चुनें या नीचे सब देखें।` : "इस कैटेगरी के वेंडर जल्द जुड़ेंगे।"}
       >
         <div className="flex flex-wrap gap-2 pt-1">
           {AREAS.filter((area) => area !== "OTHER").map((area) => (
@@ -73,6 +75,15 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
               <VendorCard key={vendor.id} vendor={vendor} eager={index < 3} />
             ))}
           </VendorGrid>
+        </section>
+      )}
+
+      {category === "MARRIAGE_HALL" && (
+        <section className="mx-auto max-w-6xl space-y-4 px-4 pb-12">
+          <h2 className="font-display text-xl font-extrabold text-ink">किस तरह की जगह चाहिए?</h2>
+          <div className="rounded-2xl border bg-white px-5 sm:px-6">
+            <VenueKinds />
+          </div>
         </section>
       )}
     </main>

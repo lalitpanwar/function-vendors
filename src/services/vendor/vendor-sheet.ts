@@ -56,8 +56,32 @@ function styleHeader(sheet: ExcelJS.Worksheet) {
 
 const columnsFor = (category: Category) => [
   ...BASE.map((c) => ({ ...c })),
-  ...getCategoryFields(category).map((f) => ({ key: f.key, header: f.label, width: Math.max(18, f.label.length + 4), note: fieldNote(f) })),
+  ...getCategoryFields(category).map((f) => ({ key: f.key, header: f.label, width: Math.max(18, f.label.length + 4), note: [f.ask, fieldNote(f)].filter(Boolean).join(" ") })),
 ];
+
+/** Asked besides the form fields: money and booking terms. [question, where to write the answer] */
+const VENUE_EXTRA_QUESTIONS: [string, string][] = [
+  ["आपका, मालिक या मैनेजर का फोन नंबर क्या है? पूरा पता क्या है?", "Phone, Address"],
+  ["एक दिन की बुकिंग का रेट क्या है? सीज़न (सहालग) में अलग है?", "Rates sheet, About"],
+  ["रेट में क्या-क्या शामिल है? (बिजली, सफ़ाई, कुर्सी, सजावट, जनरेटर का डीज़ल)", "About"],
+  ["खाने की प्लेट का रेट क्या है? (शाकाहारी / नॉन-वेज)", "Rates sheet"],
+  ["बुकिंग के लिए एडवांस कितना लगता है?", "About"],
+  ["बुकिंग रद्द करने पर एडवांस वापस होता है?", "About"],
+  ["जगह कितने बजे से कितने बजे तक मिलती है?", "About"],
+  ["क्या आप अपनी जगह की फोटो देंगे और उसे fved पर दिखाने की इजाज़त है?", "Photos (dashboard)"],
+];
+
+/** The list to keep in hand while talking to a wedding venue. Built from the form fields, so it stays in step. */
+function addVenueQuestions(book: ExcelJS.Workbook) {
+  const sheet = book.addWorksheet("Venue questions");
+  sheet.columns = [{ width: 8 }, { width: 80 }, { width: 34 }, { width: 40 }];
+  sheet.addRow(["No.", "वेंडर से पूछें", "Write in", "जवाब"]);
+  styleHeader(sheet);
+  const fromFields = getCategoryFields("MARRIAGE_HALL").map((field): [string, string] => [field.ask ?? field.label, field.label]);
+  [...fromFields, ...VENUE_EXTRA_QUESTIONS].forEach(([question, where], i) => sheet.addRow([i + 1, question, where]));
+  sheet.getColumn(2).alignment = { wrapText: true, vertical: "top" };
+  sheet.getColumn(3).alignment = { wrapText: true, vertical: "top" };
+}
 
 /** A readable list of every column in every category, for whoever collects the data. */
 export async function buildGuide() {
@@ -79,6 +103,7 @@ export async function buildGuide() {
   const rateNotes = ["Phone of the vendor's row.", "Category of the vendor's row.", "Copy the name from the Items sheet.", "Digits only.", "Only for a range.", "e.g. per plate, per function."];
   RATE_HEADERS.forEach((header, i) => add("Rates sheet", header, rateNotes[i]));
   sheet.getColumn(4).alignment = { wrapText: true, vertical: "top" };
+  addVenueQuestions(book);
 
   return book.xlsx.writeBuffer();
 }
@@ -106,6 +131,8 @@ export async function buildTemplate(catalog: CatalogEntry[], only?: Category) {
   );
   guide.getRow(1).font = { bold: true, size: 14 };
   guide.getColumn(1).alignment = { wrapText: true, vertical: "top" };
+
+  if (categories.includes("MARRIAGE_HALL")) addVenueQuestions(book);
 
   const areaList = `"${AREAS.map((a) => AREA_META[a].label).join(",")}"`;
 

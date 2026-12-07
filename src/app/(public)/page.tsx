@@ -13,7 +13,7 @@ import { btn } from "@/components/public/ui";
 import { VendorCard } from "@/components/public/VendorCard";
 import { VendorGrid } from "@/components/public/VendorTile";
 import { areaPath, categoryPath } from "@/lib/public-urls";
-import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
+import { AREA_META, AREAS, CATEGORIES, CATEGORY_META, VENUE_WORDS } from "@/lib/taxonomy";
 import type { Category } from "@prisma/client";
 import { countLiveByCategory, listFeaturedVendors } from "@/repositories/vendor/public.repository";
 
@@ -37,7 +37,7 @@ const liveAreas = AREAS.filter((area) => area !== "OTHER");
 
 /** The six most asked-for kinds get a big card; `wide` ones span two columns. The rest are pills below. */
 const MAIN: { category: Category; text: string; wide?: boolean }[] = [
-  { category: "MARRIAGE_HALL", text: "हॉल और लॉन, कितने लोग आ सकते हैं और रेट के साथ।" },
+  { category: "MARRIAGE_HALL", text: `${VENUE_WORDS}, रेट के साथ।` },
   { category: "TENT_HOUSE", text: "टेंट, कुर्सी, गद्दे, स्टेज और पूरा सामान।" },
   { category: "HALWAI", text: "शादी, सगाई और भंडारे के लिए प्लेट के हिसाब से खाना।", wide: true },
   { category: "DJ_BAND_DHOL", text: "डीजे, बैंड बाजा और ढोल, घुड़चढ़ी से विदाई तक।", wide: true },

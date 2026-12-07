@@ -44,7 +44,7 @@ export const DEMO_DETAILS = {
   ],
   HALWAI: [
     { foodType: ["veg"], minPlates: 100 },
-    { foodType: ["veg", "bina_pyaaz_lahsun"], minPlates: 200 },
+    { foodType: ["veg"], minPlates: 200 },
     { foodType: ["veg", "non_veg"], minPlates: 150 },
   ],
   WATER_SUPPLIER: [

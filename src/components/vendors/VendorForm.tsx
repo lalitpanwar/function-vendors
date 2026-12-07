@@ -77,7 +77,7 @@ function newDraftId() {
   return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
 }
 
-const STEP_LABELS = ["Vendor", "Contact", "Details", "Rates", "Photos", "Review"];
+const STEP_LABELS = ["Vendor", "Contact", "Functions", "Details", "Rates", "Photos", "Review"];
 
 function Stepper({ steps, current, onGo }: { steps: { label: string; done: boolean; error: boolean }[]; current: number; onGo: (index: number) => void }) {
   return (
@@ -237,15 +237,17 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
   const LAST = STEP_LABELS.length - 1;
   const stepOfError = (key: string) =>
-    /^(name|category|description)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea|duplicateId)$/.test(key) ? 1 : /^(functions|details)/.test(key) ? 2 : /^prices/.test(key) ? 3 : key === "photos" ? 4 : 5;
+    /^(name|category|description)$/.test(key) ? 0 : /^(phone|whatsapp|area|address|serviceArea|duplicateId)$/.test(key) ? 1 : /^functions/.test(key) ? 2 : /^details/.test(key) ? 3 : /^prices/.test(key) ? 4 : key === "photos" ? 5 : 6;
+  const stepLabel = (index: number) => (index === 3 && form.category === "MARRIAGE_HALL" ? "Venue details" : STEP_LABELS[index]);
   const errorSteps = new Set(Object.keys(errors).map(stepOfError));
   const steps = [
     { label: STEP_LABELS[0], done: Boolean(form.name.trim() && form.category), error: errorSteps.has(0) },
     { label: STEP_LABELS[1], done: Boolean(form.phone.trim() && form.area), error: errorSteps.has(1) },
     { label: STEP_LABELS[2], done: form.functions.length > 0, error: errorSteps.has(2) },
-    { label: STEP_LABELS[3], done: form.prices.length > 0, error: errorSteps.has(3) },
-    { label: STEP_LABELS[4], done: form.photos.length > 0 || Boolean(form.profilePhoto), error: errorSteps.has(4) },
-    { label: STEP_LABELS[5], done: false, error: errorSteps.has(5) },
+    { label: stepLabel(3), done: Object.keys(form.details).length > 0, error: errorSteps.has(3) },
+    { label: STEP_LABELS[4], done: form.prices.length > 0, error: errorSteps.has(4) },
+    { label: STEP_LABELS[5], done: form.photos.length > 0 || Boolean(form.profilePhoto), error: errorSteps.has(5) },
+    { label: STEP_LABELS[6], done: false, error: errorSteps.has(6) },
   ];
 
   function goNext() {
@@ -416,16 +418,23 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
             <FieldError message={errors.functions} />
           </Section>
 
-          {hasDetails && (
+          </div>
+
+          <div className={step === 3 ? "space-y-6" : "hidden"}>
+          {hasDetails ? (
             <Section step={4} title={`${form.category ? CATEGORY_META[form.category].label : ""} details`} description="Fill what you know. Leave the rest empty.">
               <CategoryDetails category={form.category} value={form.details} onChange={(next) => set("details", next)} errors={errors} />
+            </Section>
+          ) : (
+            <Section step={4} title="Details" description="Choose a category in the first step to see its questions." >
+              <Button type="button" variant="outline" onClick={() => setStep(0)}>Choose category</Button>
             </Section>
           )}
 
           </div>
 
-          <div className={step === 3 ? "space-y-6" : "hidden"}>
-          <Section step={hasDetails ? 5 : 4} title="Services, products and rates" description="Tick everything this vendor offers, then fill the rate for each. Missing item? Type it in the picker.">
+          <div className={step === 4 ? "space-y-6" : "hidden"}>
+          <Section step={5} title="Services, products and rates" description="Tick everything this vendor offers, then fill the rate for each. Missing item? Type it in the picker.">
             <Tabs value={priceTab} onValueChange={(v: string) => setPriceTab(v as "SERVICE" | "PRODUCT")}>
               <TabsList>
                 <TabsTrigger value="SERVICE" className="gap-2 px-4">Services <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px]">{serviceRows.length}</Badge></TabsTrigger>
@@ -448,8 +457,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
           </div>
 
-          <div className={step === 4 ? "space-y-6" : "hidden"}>
-          <Section step={hasDetails ? 6 : 5} title="Photos" description="The cover photo is also the thumbnail in lists. Shown to customers on the vendor page.">
+          <div className={step === 5 ? "space-y-6" : "hidden"}>
+          <Section step={6} title="Photos" description="The cover photo is also the thumbnail in lists. Shown to customers on the vendor page.">
             <PhotoSection
               vendorId={mode === "edit" && vendorId ? vendorId : draftId}
               photos={form.photos}
@@ -463,8 +472,8 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
 
           </div>
 
-          <div className={step === 5 ? "space-y-6" : "hidden"}>
-          <Section step={6} title="Review and save" description="Check everything once, then save.">
+          <div className={step === 6 ? "space-y-6" : "hidden"}>
+          <Section step={7} title="Review and save" description="Check everything once, then save.">
             <div className="rounded-lg border bg-muted/30 p-4">
               <p className="mb-3 text-sm font-medium">{form.name.trim() || "No name"} · {form.category ? CATEGORY_META[form.category].label : "No category"}{form.area ? ` · ${AREA_META[form.area].label}` : ""}</p>
               <ul className="grid gap-2 text-sm sm:grid-cols-2">
@@ -536,7 +545,7 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
                   {errorSummary.map((item) => (
                     <li key={item.step}>
                       <button type="button" onClick={() => setStep(item.step)} className="text-left underline-offset-2 hover:underline">
-                        <span className="font-medium">{STEP_LABELS[item.step]}:</span> {item.message}
+                        <span className="font-medium">{stepLabel(item.step)}:</span> {item.message}
                       </button>
                     </li>
                   ))}

@@ -6,7 +6,7 @@ import { Check, ChevronDown, Loader2, MapPin, Search } from "lucide-react";
 
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { cn } from "@/lib/utils";
-import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
+import { AREA_META, AREAS, CATEGORIES, CATEGORY_META, VENUE_WORDS } from "@/lib/taxonomy";
 
 const categories = CATEGORIES.filter((value) => value !== "OTHER");
 const areas = AREAS.filter((value) => value !== "OTHER");
@@ -29,7 +29,7 @@ export function HeroSearch() {
     return categories.filter((value) => {
       if (!q) return true;
       const meta = CATEGORY_META[value];
-      return meta.label.toLowerCase().includes(q) || meta.hi.includes(query.trim()) || meta.slug.includes(q);
+      return meta.label.toLowerCase().includes(q) || meta.hi.includes(query.trim()) || meta.slug.includes(q) || (value === "MARRIAGE_HALL" && `${VENUE_WORDS} marriage home banquet lawn farm house`.includes(q));
     });
   }, [query]);
 
