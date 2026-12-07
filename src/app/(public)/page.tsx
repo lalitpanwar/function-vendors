@@ -1,9 +1,12 @@
+import Image from "next/image";
+import type { Metadata } from "next";
+import { buildMetadata, SITE_NAME } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, MapPin } from "lucide-react";
 
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { faqSchema } from "@/lib/schema";
+import { faqSchema, siteSchema } from "@/lib/schema";
 import { heroImage } from "@/lib/public-images";
 import { HeroSearch } from "@/components/public/HeroSearch";
 import { btn } from "@/components/public/ui";
@@ -15,6 +18,12 @@ import type { Category } from "@prisma/client";
 import { countLiveByCategory, listFeaturedVendors } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = buildMetadata({
+  title: `${SITE_NAME} - गाज़ियाबाद के शादी और फंक्शन वेंडर, रेट के साथ`,
+  description: "घूकना, नंदग्राम, सिहानी (गाज़ियाबाद) में मैरिज हॉल, टेंट, हलवाई, डीजे और डेकोरेटर। रेट और फोटो देखें, सीधे कॉल करें।",
+  path: "/",
+});
 
 const FAQ = [
   { question: "यहाँ वेंडर के रेट कैसे पता चलेंगे?", answer: "हर वेंडर के पेज पर उसकी सर्विस और सामान के रेट लिखे होते हैं। अंतिम रेट काम के हिसाब से तय होता है, इसलिए बुकिंग से पहले वेंडर से फोन पर पूछ लें।" },
@@ -45,13 +54,14 @@ export default async function HomePage() {
 
   return (
     <main className="bg-white">
+      <JsonLd data={siteSchema()} />
       <JsonLd data={faqSchema(FAQ)} />
 
       {/* Hero: lightly blurred photo under a neutral dark wash; the search panel hangs over its lower edge. */}
       <section className="relative isolate overflow-hidden bg-neutral-800 px-4 pt-16 pb-28 text-center text-white sm:pt-24 sm:pb-32">
         <div className="absolute inset-0 -z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroImage} alt="" fetchPriority="high" className="absolute inset-0 size-full scale-110 object-cover object-[center_60%] blur-[3px]" />
+          {/* Resized per screen; low quality is invisible under the blur and dark wash. */}
+          <Image src={heroImage} alt="" fill sizes="100vw" quality={40} loading="eager" fetchPriority="high" className="scale-110 object-cover object-[center_60%] blur-[3px]" />
           <div className="absolute inset-0 bg-black/40" />
         </div>
         <h1 className="mx-auto max-w-2xl font-display text-4xl leading-[1.25] font-extrabold tracking-tight text-balance text-white sm:text-6xl sm:leading-[1.2]" style={{ textShadow: "0 2px 4px rgba(0,0,0,0.55), 0 4px 24px rgba(0,0,0,0.6)" }}>
@@ -122,7 +132,7 @@ export default async function HomePage() {
 
       {/* Featured vendors */}
       {featured.length > 0 && (
-        <section className="bg-[#f7f7f8] px-4 py-14 sm:py-20">
+        <section className="bg-[#e9ecf2] px-4 py-14 sm:py-20">
           <div className="mx-auto max-w-6xl space-y-8">
             <h2 className={`${heading} text-center`}>
               खास वेंडर

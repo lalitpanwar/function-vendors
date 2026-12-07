@@ -1,16 +1,19 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema } from "@/lib/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHero, btn } from "@/components/public/ui";
 import { ROUTES } from "@/lib/routes";
-import { SITE_NAME } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
 import { SUPPORT_WHATSAPP } from "@/lib/site-config";
 import { whatsappLink } from "@/lib/public-urls";
 
-export const metadata: Metadata = {
-  title: `वेंडर बनें | ${SITE_NAME}`,
+export const metadata: Metadata = buildMetadata({
+  title: "वेंडर बनें - अपना बिज़नेस मुफ़्त जोड़ें",
   description: "अपना फंक्शन वेंडर बिज़नेस घूकना, नंदग्राम और आसपास के ग्राहकों तक पहुँचाएँ। अपनी फोटो, रेट और सेवाएँ मुफ़्त लिस्ट करवाएँ।",
-};
+  path: "/vendor-join",
+});
 
 const steps = [
   { title: "अपनी जानकारी भेजें", text: "बिज़नेस का नाम, कैटेगरी, इलाका और फोन नंबर हमें बताएँ।" },
@@ -21,6 +24,7 @@ const steps = [
 export default function VendorJoinPage() {
   return (
     <>
+      <JsonLd data={breadcrumbSchema([{ name: "होम", path: "/" }, { name: "वेंडर बनें", path: "/vendor-join" }])} />
       <PageHero crumbs={[{ label: "होम", href: "/" }, { label: "वेंडर बनें" }]} title="अपना वेंडर बिज़नेस जोड़ें" subtitle="अपने इलाके के ग्राहकों तक पहुँचें। लिस्टिंग मुफ़्त है।" />
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
         <ol className="space-y-3">

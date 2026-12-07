@@ -6,6 +6,7 @@ import { vendorPath } from "@/lib/public-urls";
 import { PageHeader } from "@/components/shared/PageHeader";
 import VendorForm from "@/components/vendors/VendorForm";
 import type { VendorFormState } from "@/components/vendors/types";
+import { VENDOR_MAX_PHOTOS } from "@/data/image-limits";
 import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { requireAccess } from "@/lib/access";
@@ -52,6 +53,11 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
     }
   }
 
+  // There is no separate profile photo any more: an old one joins the gallery on the next save.
+  // With a full gallery it is left as it is, so nothing gets deleted.
+  const old = vendor.profilePhoto;
+  const joins = old !== null && !vendor.photos.includes(old) && vendor.photos.length < VENDOR_MAX_PHOTOS;
+
   const initial: VendorFormState = {
     name: vendor.name,
     category: vendor.category,
@@ -77,8 +83,8 @@ export default async function EditVendorPage({ params }: { params: Promise<{ id:
     rejectionReason: vendor.rejectionReason ?? "",
     verified: vendor.verified,
     plan: vendor.plan,
-    photos: vendor.photos,
-    profilePhoto: vendor.profilePhoto,
+    photos: joins ? [...vendor.photos, old] : vendor.photos,
+    profilePhoto: joins ? null : old,
   };
 
   const photoPreviews: Record<string, string> = {};

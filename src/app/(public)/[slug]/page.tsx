@@ -8,8 +8,8 @@ import { VendorCard } from "@/components/public/VendorCard";
 import { PageHero } from "@/components/public/ui";
 import { VendorGrid } from "@/components/public/VendorTile";
 import { categoryFromSlug, categoryPath, listingPath } from "@/lib/public-urls";
-import { breadcrumbSchema } from "@/lib/schema";
-import { SITE_NAME } from "@/lib/seo";
+import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
+import { buildMetadata } from "@/lib/seo";
 import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
 import { countLiveByAreaInCategory, listLiveVendors } from "@/repositories/vendor/public.repository";
 
@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const category = categoryFromSlug((await params).slug);
   if (!category) return {};
   const name = CATEGORY_META[category].hi;
-  return {
-    title: `${name} - घूकना, नंदग्राम, सिहानी | ${SITE_NAME}`,
-    description: `${name} के वेंडर: रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल करें।`,
-    alternates: { canonical: categoryPath(category) },
-  };
+  return buildMetadata({
+    title: `${name} - घूकना, नंदग्राम, सिहानी`,
+    description: `गाज़ियाबाद के घूकना, नंदग्राम, सिहानी में ${name} के वेंडर, रेट और फोन नंबर के साथ। अपना इलाका चुनें और सीधे कॉल करें।`,
+    path: categoryPath(category),
+  });
 }
 
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {
@@ -45,6 +45,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   return (
     <main>
       <JsonLd data={breadcrumbSchema([{ name: "होम", path: "/" }, { name, path: categoryPath(category) }])} />
+      {vendors.length > 0 && <JsonLd data={itemListSchema(name, vendors)} />}
       <PageHero
         crumbs={[{ label: "होम", href: "/" }, { label: name }]}
         icon={
@@ -68,8 +69,8 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
       {vendors.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-10" aria-label="वेंडर">
           <VendorGrid>
-            {vendors.map((vendor) => (
-              <VendorCard key={vendor.id} vendor={vendor} />
+            {vendors.map((vendor, index) => (
+              <VendorCard key={vendor.id} vendor={vendor} eager={index < 3} />
             ))}
           </VendorGrid>
         </section>

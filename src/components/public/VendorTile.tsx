@@ -21,7 +21,7 @@ export type VendorTileData = {
 };
 
 /** One vendor in a result grid: who, where, what it costs, one next step. Flat: border only, no shadow. */
-export function VendorTile({ vendor }: { vendor: VendorTileData }) {
+export function VendorTile({ vendor, eager }: { vendor: VendorTileData; eager?: boolean }) {
   const Icon = CATEGORY_ICONS[vendor.category];
   return (
     <Link href={`/vendor/${vendor.slug}`} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-colors hover:border-primary">
@@ -29,7 +29,7 @@ export function VendorTile({ vendor }: { vendor: VendorTileData }) {
       <div className="relative flex aspect-[8/5] items-center justify-center overflow-hidden bg-accent">
         {vendor.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={vendor.cover} alt={vendor.name} loading="lazy" className="size-full object-cover" />
+          <img src={vendor.cover} alt={vendor.name} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} className="size-full object-cover" />
         ) : (
           <Icon strokeWidth={1.2} className="size-14 text-ink/30" />
         )}

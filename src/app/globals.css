@@ -73,21 +73,21 @@
   --card-foreground: var(--body-text);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--body-text);
-  --primary: #1565c0;
+  --primary: #6334e3;
   --primary-foreground: oklch(1 0 0);
   --secondary: #eef2f7;
   --secondary-foreground: oklch(0.268 0.007 34.298);
   --muted: #eef2f7;
   --muted-foreground: #5f6b7a;
-  --accent: #e3f2fd;
-  --accent-foreground: #0d47a1;
+  --accent: #f3effe;
+  --accent-foreground: #4f24c9;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e0e6ed;
   --input: #c5ced9;
-  --ring: #1976d2;
+  --ring: #6334e3;
   /* Reading text — a step softer than --foreground (headings). */
   --body-text: #334155;
-  --chart-1: #1565c0;
+  --chart-1: #6334e3;
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.212 25.33);
@@ -95,14 +95,14 @@
   --radius: 0.375rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-primary: #1565c0;
+  --sidebar-primary: #6334e3;
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: #e3f2fd;
-  --sidebar-accent-foreground: #0d47a1;
+  --sidebar-accent: #f3effe;
+  --sidebar-accent-foreground: #4f24c9;
   --sidebar-border: #e0e6ed;
-  --sidebar-ring: #1976d2;
+  --sidebar-ring: #6334e3;
   /* Legacy marketplace ground; .theme-marketplace overrides it with ivory. */
-  --marketplace-bg: oklch(0.966 0.022 233);
+  --marketplace-bg: oklch(0.966 0.018 293);
 
   /* Marketplace palette — calm and neutral, like a premium services app: the
      "brand" colour is near-black, tints are soft greys, and the only colour on
@@ -118,13 +118,13 @@
      Defined globally so the color-* utilities resolve, but only marketplace
      code uses them. */
   /* The one splash of colour: logo tile and key action buttons (OTP / verify). */
-  --logo: #1565c0;
-  --logo-deep: #0d47a1;
-  --brand: #1565c0;
-  --brand-deep: #0d47a1;
+  --logo: #6334e3;
+  --logo-deep: #4f24c9;
+  --brand: #6334e3;
+  --brand-deep: #4f24c9;
   /* Light tints of the brand for backgrounds and hairlines. */
-  --brand-soft: #e3f2fd;
-  --brand-line: #bbdefb;
+  --brand-soft: #f3effe;
+  --brand-line: #d9cdfa;
   --ink: #111827;
   --cream: #f7f7f8;
   --brown: #374151;
@@ -147,12 +147,12 @@
   --secondary-foreground: #111827;
   --muted: #eef2f7;
   --muted-foreground: #5f6b7a;
-  --accent: #e3f2fd;
-  --accent-foreground: #0d47a1;
+  --accent: #f3effe;
+  --accent-foreground: #4f24c9;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e0e6ed;
   --input: #d1d5db;
-  --ring: #1976d2;
+  --ring: #6334e3;
   --marketplace-bg: var(--cream);
   --body-text: #374151;
   color-scheme: light;
@@ -180,18 +180,18 @@
   --card-foreground: var(--body-text);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--body-text);
-  --primary: #1565c0;
+  --primary: #6334e3;
   --primary-foreground: oklch(1 0 0);
   --secondary: #eef2f7;
   --secondary-foreground: oklch(0.268 0.007 34.298);
   --muted: #eef2f7;
   --muted-foreground: #5f6b7a;
-  --accent: #e3f2fd;
-  --accent-foreground: #0d47a1;
+  --accent: #f3effe;
+  --accent-foreground: #4f24c9;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e0e6ed;
   --input: #c5ced9;
-  --ring: #1976d2;
+  --ring: #6334e3;
 }
 
 .dark {
@@ -201,33 +201,33 @@
   --card-foreground: var(--body-text);
   --popover: oklch(0.216 0.008 50);
   --popover-foreground: var(--body-text);
-  --primary: #90caf9;
-  --primary-foreground: #0b2545;
+  --primary: #b9a5f7;
+  --primary-foreground: #1e0f4d;
   --secondary: oklch(0.268 0.009 50);
   --secondary-foreground: oklch(0.97 0.003 75);
   --muted: oklch(0.268 0.009 50);
   --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: #16314f;
-  --accent-foreground: #bbdefb;
+  --accent: #2a1f4d;
+  --accent-foreground: #d9cdfa;
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: #64b5f6;
+  --ring: #a78bfa;
   --body-text: oklch(0.86 0.006 75);
-  --chart-1: #90caf9;
+  --chart-1: #b9a5f7;
   --chart-2: oklch(0.704 0.14 182.503);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.645 0.246 16.44);
   --chart-5: oklch(0.656 0.21 320);
   --sidebar: oklch(0.195 0.008 50);
   --sidebar-foreground: oklch(0.97 0.003 75);
-  --sidebar-primary: #90caf9;
-  --sidebar-primary-foreground: #0b2545;
-  --sidebar-accent: #16314f;
-  --sidebar-accent-foreground: #bbdefb;
+  --sidebar-primary: #b9a5f7;
+  --sidebar-primary-foreground: #1e0f4d;
+  --sidebar-accent: #2a1f4d;
+  --sidebar-accent-foreground: #d9cdfa;
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.553 0.013 58);
-  --marketplace-bg: oklch(0.19 0.03 240);
+  --marketplace-bg: oklch(0.19 0.03 290);
 }
 
 @layer base {

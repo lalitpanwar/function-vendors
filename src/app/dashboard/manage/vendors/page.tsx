@@ -32,7 +32,7 @@ export default async function VendorsPage() {
     plan: vendor.plan,
     rates: vendor._count.prices,
     cover: cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "card"),
-    avatar: cloudinaryUrl(vendor.profilePhoto ?? vendor.photos[0], "avatar"),
+    thumb: cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "thumb"),
     photoCount: vendor.photos.length + (vendor.profilePhoto ? 1 : 0),
     updated: vendor.updatedAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
     // Same rule as the server: approvers edit anything, others only their own not-yet-live vendors.
@@ -42,6 +42,11 @@ export default async function VendorsPage() {
   return (
     <PageSection
       title="Vendors"
+      action={
+        <Button asChild variant="outline">
+          <Link href={`${ROUTES.manage.vendors}/import`}>Import from Excel</Link>
+        </Button>
+      }
       description={canApprove ? "All vendors. Review and approve the pending ones." : "All vendors. You can edit only your own pending or rejected vendors."}
     >
       {rows.length === 0 ? (

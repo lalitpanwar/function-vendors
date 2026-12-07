@@ -11,7 +11,6 @@ import { quickChangeVendorAction } from "@/actions/vendor/vendor.actions";
 import DataTable from "@/components/shared/Table/DataTable";
 import { DataTableColumnHeader } from "@/components/shared/Table/DataTableColumnHeader";
 import { DataTableFacetedFilter } from "@/components/shared/Table/DataTableFacetedFilter";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -36,7 +35,7 @@ export type VendorRow = {
   rates: number;
   updated: string;
   canEdit: boolean;
-  avatar: string | null;
+  thumb: string | null;
   cover: string | null;
   photoCount: number;
 };
@@ -177,10 +176,14 @@ function buildColumns(perms: Perms): ColumnDef<VendorRow>[] {
         const v = row.original;
         return (
           <div className="flex min-w-0 items-center gap-3">
-            <Avatar className="size-10">
-              {v.avatar && <AvatarImage src={v.avatar} alt="" />}
-              <AvatarFallback className="text-xs font-semibold">{initials(v.name)}</AvatarFallback>
-            </Avatar>
+            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+              {v.thumb ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={v.thumb} alt="" loading="lazy" className="size-full object-cover" />
+              ) : (
+                initials(v.name)
+              )}
+            </div>
             <div className="min-w-0">
               <p className="truncate font-medium">{v.name}</p>
               <p className="truncate text-xs text-muted-foreground">
@@ -255,12 +258,8 @@ function VendorCardGrid({ rows, perms }: { rows: VendorRow[]; perms: Perms }) {
           </div>
 
           <div className="flex flex-1 flex-col gap-3 p-4">
-            <div className="flex items-start gap-3">
-              <Avatar className="size-11 -mt-9 border-2 border-card bg-card shadow-sm">
-                {v.avatar && <AvatarImage src={v.avatar} alt="" />}
-                <AvatarFallback className="text-xs font-semibold">{initials(v.name)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
+            <div>
+              <div className="min-w-0">
                 <h3 className="truncate font-semibold leading-tight">{v.name}</h3>
                 <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                   {v.category} <span>·</span> <MapPin className="size-3" /> {v.area}

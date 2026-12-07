@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Store } from "lucide-react";
 
+import { INFO_PAGES } from "@/lib/info-pages";
 import { areaPath, categoryPath } from "@/lib/public-urls";
 import { ROUTES } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/seo";
@@ -49,11 +50,22 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/70">
+      <div className="space-y-3 border-t border-white/10 px-4 py-4 text-center text-xs text-white/70">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          {INFO_PAGES.map((page) => (
+            <li key={page.href}>
+              <Link href={page.href} className="hover:text-white hover:underline">
+                {page.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p>
         © {new Date().getFullYear()} {SITE_NAME} ·{" "}
         <Link href={ROUTES.auth.loginOffice} className="hover:underline">
           Staff login
         </Link>
+        </p>
       </div>
     </footer>
   );

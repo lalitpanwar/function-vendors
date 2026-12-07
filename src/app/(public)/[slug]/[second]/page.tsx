@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { JsonLd } from "@/components/seo/JsonLd";
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { VendorCard } from "@/components/public/VendorCard";
 import { PageHero } from "@/components/public/ui";
 import { VendorGrid } from "@/components/public/VendorTile";
 import { areaFromSlug, areaPath, categoryFromSlug, categoryPath, listingPath, rupees } from "@/lib/public-urls";
 import { summarizeRates } from "@/lib/rate-summary";
-import { breadcrumbSchema, faqSchema } from "@/lib/schema";
-import { SITE_NAME } from "@/lib/seo";
-import { AREA_META, CATEGORY_META } from "@/lib/taxonomy";
-import { listLivePairs, listLiveVendors } from "@/repositories/vendor/public.repository";
+import { breadcrumbSchema, faqSchema, itemListSchema } from "@/lib/schema";
+import { cn } from "@/lib/utils";
+import { buildMetadata } from "@/lib/seo";
+import { AREA_META, CATEGORY_META, AREAS } from "@/lib/taxonomy";
+import { listLivePairs, listLiveVendors, countLiveByAreaInCategory } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -44,13 +45,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const vendors = await listLiveVendors({ area: found.area, category: found.category });
   const name = `${AREA_META[found.area].hi} में ${CATEGORY_META[found.category].hi}`;
   const path = listingPath(found.area, found.category);
-  return {
-    title: `${name} - रेट और फोन नंबर | ${SITE_NAME}`,
-    description: `${name}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। सीधे कॉल करें।`,
-    alternates: { canonical: path },
+  return buildMetadata({
+    title: `${name} - रेट और फोन नंबर`,
+    description: `${name}: ${vendors.length} वेंडर, रेट और फोन नंबर के साथ। रेट की तुलना करें और सीधे कॉल करें।`,
+    path,
     // A page with no live vendor is thin: keep it out of search results.
-    ...(vendors.length === 0 && { robots: { index: false, follow: true } }),
-  };
+    noindex: vendors.length === 0,
+  });
 }
 
 export default async function ListingPage({ params }: { params: Promise<Params> }) {
@@ -58,7 +59,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
   if (!found) notFound();
   const { area, category } = found;
 
-  const vendors = await listLiveVendors({ area, category });
+  const [vendors, byArea] = await Promise.all([listLiveVendors({ area, category }), countLiveByAreaInCategory(category)]);
   const rates = summarizeRates(vendors);
   const areaName = AREA_META[area].hi;
   const categoryName = CATEGORY_META[category].hi;
@@ -68,7 +69,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       ? [
           {
             question: `${areaName} में ${categoryName} का रेट कितना है?`,
-            answer: `${rates.map((r) => `${r.name}: ${rupees(r.min)}${r.max > r.min ? ` से ${rupees(r.max)}` : ""} ${r.unit}`).join("; ")}। यह रेट यहाँ जुड़े ${vendors.length} वेंडर के हिसाब से है। अंतिम रेट वेंडर से फोन पर पूछ लें।`,
+            answer: `यहाँ जुड़े ${vendors.length} वेंडर के रेट ${rupees(Math.min(...rates.map((r) => r.min)))} से ${rupees(Math.max(...rates.map((r) => r.max)))} तक हैं, काम के हिसाब से। अंतिम रेट वेंडर से फोन पर पूछ लें।`,
           },
         ]
       : []),
@@ -93,12 +94,13 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
           { name: `${areaName} में ${categoryName}`, path: listingPath(area, category) },
         ])}
       />
+      {vendors.length > 0 && <JsonLd data={itemListSchema(`${areaName} में ${categoryName}`, vendors)} />}
       {faq.length > 0 && <JsonLd data={faqSchema(faq)} />}
 
       <PageHero
         crumbs={[{ label: "होम", href: "/" }, { label: categoryName, href: categoryPath(category) }, { label: areaName }]}
         icon={
-          <span className="hidden size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-white sm:flex">
+          <span className="hidden size-16 shrink-0 items-center justify-center rounded-lg bg-primary text-white sm:flex">
             <Icon className="size-8" />
           </span>
         }
@@ -108,31 +110,32 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
             ? `${areaName} और आसपास के ${vendors.length} ${categoryName} वेंडर। रेट देखें और सीधे कॉल करें।`
             : `${areaName} में ${categoryName} के वेंडर जल्द जुड़ेंगे।`
         }
-      />
+      >
+        <div className="flex flex-wrap gap-2 pt-1">
+          {AREAS.filter((item) => item !== "OTHER").map((item) => (
+            <Link
+              key={item}
+              href={listingPath(item, category)}
+              aria-current={item === area ? "page" : undefined}
+              className={cn(
+                "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                item === area ? "border-primary bg-primary text-white" : "border-[#d5d9e0] bg-white text-[#374151] hover:border-primary hover:text-primary",
+              )}
+            >
+              {AREA_META[item].hi}
+              <span className={cn("ml-1.5 text-xs font-normal", item === area ? "text-white/80" : "text-muted-foreground")}>{byArea.get(item) ?? 0}</span>
+            </Link>
+          ))}
+        </div>
+      </PageHero>
 
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
-        {rates.length > 0 && (
-          <section className="rounded-2xl border bg-[#f4f5f7] p-5">
-            <h2 className="mb-3 font-display text-lg font-bold text-ink">{areaName} में रेट का अंदाज़ा</h2>
-            <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-              {rates.map((rate) => (
-                <li key={`${rate.name}-${rate.unit}`} className="flex justify-between gap-3 border-b border-[#e4e6eb] pb-2">
-                  <span className="text-muted-foreground">{rate.name}</span>
-                  <span className="font-semibold text-ink">
-                    {rupees(rate.min)}
-                    {rate.max > rate.min ? ` - ${rupees(rate.max)}` : ""} · {rate.unit}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+        {/* Vendors first: they are what the visitor came for. */}
         {vendors.length > 0 ? (
           <section aria-label="वेंडर">
             <VendorGrid>
-              {vendors.map((vendor) => (
-                <VendorCard key={vendor.id} vendor={vendor} />
+              {vendors.map((vendor, index) => (
+                <VendorCard key={vendor.id} vendor={vendor} eager={index < 3} />
               ))}
             </VendorGrid>
           </section>
@@ -145,20 +148,44 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
           </p>
         )}
 
-        {faq.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="font-display text-2xl font-extrabold text-ink">अक्सर पूछे जाने वाले सवाल</h2>
-            {faq.map((item) => (
-              <div key={item.question} className="rounded-2xl border bg-white p-4">
-                <h3 className="font-semibold text-ink">{item.question}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{item.answer}</p>
-              </div>
-            ))}
+        {rates.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="font-display text-xl font-extrabold text-ink">{areaName} में रेट का अंदाज़ा</h2>
+            <ul className="grid overflow-hidden rounded-2xl border bg-white px-5 sm:grid-cols-2 sm:gap-x-12 sm:px-6">
+              {rates.map((rate) => (
+                <li key={`${rate.name}-${rate.unit}`} className="-mt-px flex items-center justify-between gap-4 border-t py-4">
+                  <span className="text-[#374151]">{rate.name}</span>
+                  <span className="shrink-0 text-right">
+                    <span className="block font-semibold text-ink">
+                      {rupees(rate.min)}
+                      {rate.max > rate.min ? ` - ${rupees(rate.max)}` : ""}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{rate.unit}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
-        <p className="text-sm text-muted-foreground">
-          <Link href={areaPath(area)} className="text-primary underline">{areaName} के सभी वेंडर</Link>
+        {faq.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="font-display text-xl font-extrabold text-ink">अक्सर पूछे जाने वाले सवाल</h2>
+            <div className="divide-y rounded-2xl border bg-white px-5 sm:px-6">
+              {faq.map((item) => (
+                <div key={item.question} className="py-5">
+                  <h3 className="font-semibold text-ink">{item.question}</h3>
+                  <p className="mt-1.5 max-w-3xl leading-7 text-muted-foreground">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <p className="text-sm">
+          <Link href={areaPath(area)} className="font-semibold text-ink hover:text-primary hover:underline">
+            {areaName} के सभी वेंडर देखें →
+          </Link>
         </p>
       </div>
     </main>

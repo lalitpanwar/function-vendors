@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReportLink } from "@/components/public/ReportLink";
 import { notFound } from "next/navigation";
-import { ArrowDown, BadgeCheck, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowDown, BadgeCheck, MapPin, PartyPopper, Phone, ShieldCheck } from "lucide-react";
 
 import { ContactButton, ProfileQrButton } from "@/components/public/ContactButtons";
 import { Breadcrumbs } from "@/components/public/ui";
 import { StickyCall } from "@/components/public/StickyCall";
+import { VendorCard } from "@/components/public/VendorCard";
+import { VendorGrid } from "@/components/public/VendorTile";
 import { Gallery } from "@/components/public/Gallery";
 import { ReadMore } from "@/components/public/ReadMore";
+import { ShowMoreRows } from "@/components/public/ShowMoreRows";
 import { SITE_URL } from "@/lib/site-url";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { categoryPath, listingPath, rupees, vendorPath } from "@/lib/public-urls";
 import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import { breadcrumbSchema, localBusinessSchema } from "@/lib/schema";
-import { clampText, SITE_NAME } from "@/lib/seo";
+import { clampText, SITE_NAME, buildMetadata } from "@/lib/seo";
 import { AREA_META, CATEGORY_META, FUNCTION_META, PRICE_KIND_META } from "@/lib/taxonomy";
 import { FoodTypeText } from "@/components/public/VegMark";
 import { getCategoryFields, type FieldDef } from "@/lib/vendor-fields";
-import { findLiveVendorBySlug, listLiveVendorSlugs } from "@/repositories/vendor/public.repository";
+import { findLiveVendorBySlug, listLiveVendorSlugs, listRelatedVendors } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -37,11 +41,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const vendor = await findLiveVendorBySlug((await params).slug);
   if (!vendor) return {};
   const title = `${vendor.name} - ${CATEGORY_META[vendor.category].hi}, ${AREA_META[vendor.area].hi}`;
-  return {
-    title: `${title} | ${SITE_NAME}`,
-    description: vendor.description ? clampText(vendor.description, 155) : `${title}। रेट देखें और सीधे कॉल करें।`,
-    alternates: { canonical: vendorPath(vendor.slug) },
-  };
+  const cover = cloudinaryUrl(vendor.photos[0] ?? vendor.profilePhoto, "large");
+  return buildMetadata({
+    title,
+    description: vendor.description ? clampText(vendor.description, 155) : `${title}, गाज़ियाबाद। सेवाएँ, रेट और फोटो देखें और सीधे कॉल करें।`,
+    path: vendorPath(vendor.slug),
+    // The vendor's own cover photo is the share preview.
+    image: cover ?? undefined,
+  });
 }
 
 const UNIT_HI: Record<string, string> = { people: "लोग", plate: "प्लेट", members: "लोग", hours: "घंटे", days: "दिन", years: "साल" };
@@ -65,6 +72,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
   const vendor = await findLiveVendorBySlug((await params).slug);
   if (!vendor) notFound();
 
+  const related = await listRelatedVendors(vendor);
   const categoryName = CATEGORY_META[vendor.category].hi;
   const areaName = AREA_META[vendor.area].hi;
   const details = getCategoryFields(vendor.category)
@@ -150,6 +158,12 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
                   <MapPin className="mt-1 size-4 shrink-0" />
                   <span>{areaName}{vendor.address ? `, ${vendor.address}` : ""}</span>
                 </p>
+                {vendor.functions.length > 0 && (
+                  <p className="flex items-start gap-1.5 text-muted-foreground">
+                    <PartyPopper className="mt-1 size-4 shrink-0" />
+                    <span>{vendor.functions.map((fn) => FUNCTION_META[fn].hi).join(", ")} के लिए</span>
+                  </p>
+                )}
               </div>
             <div className="flex shrink-0 items-center gap-2 self-start">
               <ProfileQrButton url={profileUrl} name={vendor.name} iconOnly />
@@ -184,7 +198,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
               </span>
               <div>
                 <p className="font-display font-bold text-ink">{SITE_NAME} ने जाँचा है</p>
-                <p className="text-sm text-[#374151]">हमारी टीम इस वेंडर से मिलकर या बात करके नाम, पता और रेट की पुष्टि कर चुकी है।</p>
+                <p className="text-sm text-[#374151]">हमारी टीम ने इस वेंडर का नाम, फोन नंबर और लोकेशन जाँच ली है।</p>
               </div>
             </div>
           )}
@@ -220,7 +234,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
 
           {/* Everything essential in one place. */}
           <Section title="पूरी जानकारी">
-            <dl className="divide-y">
+            <ShowMoreRows>
               <Row label="वेंडर का नाम">{vendor.name}</Row>
               <Row label="कैटेगरी">
                 <Link href={categoryPath(vendor.category)} className="hover:underline">{categoryName}</Link>
@@ -252,13 +266,39 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
                 </Row>
               ))}
               <Row label={`${SITE_NAME} पर कब से`}>{vendor.createdAt.toLocaleDateString("hi-IN", { month: "long", year: "numeric" })}</Row>
-              {vendor.verified && <Row label="जाँच">हमारी टीम ने नाम, पता और रेट की पुष्टि की है</Row>}
+              {vendor.verified && <Row label="जाँच">नाम, फोन नंबर और लोकेशन</Row>}
               <Row label="फोन नंबर">कॉल बटन दबाने पर दिखेगा</Row>
-            </dl>
+            </ShowMoreRows>
           </Section>
+
+          <div className="space-y-2 rounded-2xl border bg-white p-5 text-sm text-[#374151]">
+            <p>
+              <strong className="text-ink">ध्यान दें:</strong> {SITE_NAME} सिर्फ़ जानकारी दिखाता है। बुकिंग, पैसे का लेन-देन और काम आपके और वेंडर के बीच है। किसी विवाद, धोखाधड़ी या नुकसान के लिए {SITE_NAME} ज़िम्मेदार नहीं है। एडवांस देने से पहले खुद जाँच लें।{" "}
+              <Link href="/terms#responsibility" className="font-medium underline">
+                नियम पढ़ें
+              </Link>
+            </p>
+            <ReportLink name={vendor.name} path={vendorPath(vendor.slug)} />
+          </div>
         </div>
 
       </div>
+
+      {related.length > 0 && (
+        <section className="mx-auto mt-10 max-w-6xl space-y-5 px-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-xl font-extrabold text-ink">और {categoryName} वेंडर</h2>
+            <Link href={categoryPath(vendor.category)} className="shrink-0 text-sm font-semibold text-ink hover:underline">
+              सभी देखें
+            </Link>
+          </div>
+          <VendorGrid>
+            {related.map((item) => (
+              <VendorCard key={item.id} vendor={item} />
+            ))}
+          </VendorGrid>
+        </section>
+      )}
 
       <div className="call-bar fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 lg:hidden">
         <ContactButton slug={vendor.slug} kind="call" className="h-12 w-full" />

@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, ImagePlus, Loader2, Star, X } from "lucide-react";
+import { ImagePlus, Loader2, Star, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { signVendorPhotoUploadAction } from "@/actions/vendor/photo.actions";
-import { Button } from "@/components/ui/button";
 import { compressImage } from "@/lib/compress-image";
 import { IMAGE_ALLOWED_TYPES, IMAGE_MAX_ORIGINAL_BYTES } from "@/data/image-limits";
 import { cn } from "@/lib/utils";
@@ -16,12 +15,11 @@ type Props = {
   /** Folder owner: the saved vendor id, or the draft id of a new vendor. */
   vendorId: string;
   photos: string[];
-  profilePhoto: string | null;
   /** public_id -> URL to show (server built for saved ones, Cloudinary reply for new ones). */
   previews: Record<string, string>;
   enabled: boolean;
   error?: string;
-  onChange: (next: { photos: string[]; profilePhoto: string | null }) => void;
+  onChange: (next: { photos: string[] }) => void;
   onPreview: (publicId: string, url: string) => void;
 };
 
@@ -40,7 +38,7 @@ async function uploadOne(file: File, vendorId: string, known: Set<string>): Prom
   const signed = await signVendorPhotoUploadAction(vendorId, key);
   if (!signed.success) return { error: signed.message };
   const { cloudName, apiKey, folder, publicId, timestamp, signature } = signed.data;
-  // Already in this vendor's photos (gallery or profile): do not upload it twice.
+  // Already in this vendor's photos gallery: do not upload it twice.
   if (known.has(`${folder}/${publicId}`)) return { duplicate: true };
 
   const compressed = await compressImage(file, { maxSide: 1600 });
@@ -60,27 +58,15 @@ async function uploadOne(file: File, vendorId: string, known: Set<string>): Prom
   return { publicId: json.public_id, url: json.secure_url };
 }
 
-export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled, error, onChange, onPreview }: Props) {
-  const [busy, setBusy] = useState<"profile" | "gallery" | null>(null);
-  const profileInput = useRef<HTMLInputElement>(null);
+export function PhotoSection({ vendorId, photos, previews, enabled, error, onChange, onPreview }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const galleryInput = useRef<HTMLInputElement>(null);
-
-  async function addProfile(files: FileList | null) {
-    const file = files?.[0];
-    if (!file) return;
-    setBusy("profile");
-    const result = await uploadOne(file, vendorId, new Set(profilePhoto ? [profilePhoto] : []));
-    setBusy(null);
-    if ("duplicate" in result) return void toast.info("This is already the profile photo.");
-    if ("error" in result) return void toast.error(result.error);
-    onPreview(result.publicId, result.url);
-    onChange({ photos, profilePhoto: result.publicId });
-  }
 
   async function addGallery(files: FileList | null) {
     const list = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length);
     if (!list.length) return;
-    setBusy("gallery");
+    setBusy(true);
     const added: string[] = [];
     const known = new Set(photos);
     let skipped = 0;
@@ -98,13 +84,13 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
       added.push(result.publicId);
       known.add(result.publicId);
     }
-    setBusy(null);
+    setBusy(false);
     if (skipped) toast.info(skipped === 1 ? "1 photo was already in the gallery and was skipped." : `${skipped} photos were already in the gallery and were skipped.`);
-    if (added.length) onChange({ photos: [...photos, ...added], profilePhoto });
+    if (added.length) onChange({ photos: [...photos, ...added] });
   }
 
-  const removePhoto = (id: string) => onChange({ photos: photos.filter((p) => p !== id), profilePhoto });
-  const makeFirst = (id: string) => onChange({ photos: [id, ...photos.filter((p) => p !== id)], profilePhoto });
+  const removePhoto = (id: string) => onChange({ photos: photos.filter((p) => p !== id) });
+  const makeFirst = (id: string) => onChange({ photos: [id, ...photos.filter((p) => p !== id)] });
 
   if (!enabled) {
     return (
@@ -115,48 +101,42 @@ export function PhotoSection({ vendorId, photos, profilePhoto, previews, enabled
   }
 
   return (
-    <div className="space-y-6">
+    <div>
       <div className="space-y-2">
-        <p className="text-sm font-medium">Profile photo</p>
-        <div className="flex items-center gap-4">
-          <div className="flex size-24 items-center justify-center overflow-hidden rounded-full border bg-muted">
-            {profilePhoto && previews[profilePhoto] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={previews[profilePhoto]} alt="Profile" className="size-full object-cover" />
-            ) : (
-              <Camera className="size-7 text-muted-foreground" />
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => profileInput.current?.click()}>
-              {busy === "profile" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
-              {profilePhoto ? "Change" : "Choose photo"}
-            </Button>
-            {profilePhoto && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ photos, profilePhoto: null })}>
-                Remove
-              </Button>
-            )}
-          </div>
-          <input ref={profileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addProfile(e.target.files); e.target.value = ""; }} />
-        </div>
-      </div>
+        <p className="text-sm font-medium">
+          Gallery <span className="text-muted-foreground">({photos.length}/{MAX_PHOTOS})</span>
+        </p>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">
-            Gallery <span className="text-muted-foreground">({photos.length}/{MAX_PHOTOS})</span>
-          </p>
-          <Button type="button" variant="outline" size="sm" disabled={busy !== null || photos.length >= MAX_PHOTOS} onClick={() => galleryInput.current?.click()}>
-            {busy === "gallery" ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-            Add photos
-          </Button>
-          <input ref={galleryInput} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addGallery(e.target.files); e.target.value = ""; }} />
-        </div>
+        {photos.length < MAX_PHOTOS && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => galleryInput.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              if (!busy) void addGallery(e.dataTransfer.files);
+            }}
+            className={cn(
+              "flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors hover:border-primary hover:bg-accent",
+              dragging && "border-primary bg-accent",
+            )}
+          >
+            {busy ? <Loader2 className="size-7 animate-spin text-muted-foreground" /> : <ImagePlus className="size-7 text-muted-foreground" />}
+            <span className="text-sm font-medium">{busy ? "Uploading..." : "Add photos"}</span>
+            <span className="text-xs text-muted-foreground">
+              Drag and drop here, or click to choose. JPG, PNG or WebP, up to 5 MB each. The first photo is the cover.
+            </span>
+          </button>
+        )}
+        <input ref={galleryInput} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { void addGallery(e.target.files); e.target.value = ""; }} />
 
-        {photos.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">No photos yet. Add photos of the work, venue or items (max {MAX_PHOTOS}, up to 5 MB each).</p>
-        ) : (
+        {photos.length > 0 && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {photos.map((id, index) => (
               <li key={id} className={cn("group relative aspect-square overflow-hidden rounded-md border bg-muted", index === 0 && "ring-2 ring-logo")}>

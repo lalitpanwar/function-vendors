@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { INFO_PAGES } from "@/lib/info-pages";
 import { isIndexingEnabled } from "@/lib/indexing.mjs";
 import { areaFromSlug, areaPath, categoryPath, listingPath, vendorPath } from "@/lib/public-urls";
 import { SITE_URL } from "@/lib/site-url";
@@ -23,6 +24,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   if (id === "main") {
     return [
       { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+      { url: `${SITE_URL}/vendor-join`, changeFrequency: "monthly", priority: 0.5 },
+      ...INFO_PAGES.map((page) => ({ url: `${SITE_URL}${page.href}`, changeFrequency: "yearly" as const, priority: 0.3 })),
       ...CATEGORIES.filter((c) => c !== "OTHER").map((c) => ({ url: `${SITE_URL}${categoryPath(c)}`, changeFrequency: "daily" as const, priority: 0.7 })),
       ...AREAS.filter((a) => a !== "OTHER").map((a) => ({ url: `${SITE_URL}${areaPath(a)}`, changeFrequency: "daily" as const, priority: 0.7 })),
     ];

@@ -46,6 +46,19 @@ export async function listFeaturedVendors(take = 12) {
   });
 }
 
+/** Same category, other vendors: the ones in this area first, then featured and verified. */
+export async function listRelatedVendors(vendor: { id: string; category: Category; area: Area }, take = 3) {
+  const query = (area: Prisma.VendorWhereInput["area"], limit: number) =>
+    prisma.vendor.findMany({
+      where: { ...live, category: vendor.category, id: { not: vendor.id }, area },
+      select: cardSelect,
+      orderBy: [{ plan: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
+      take: limit,
+    });
+  const near = await query(vendor.area, take);
+  return near.length >= take ? near : [...near, ...(await query({ not: vendor.area }, take - near.length))];
+}
+
 export async function findLiveVendorBySlug(slug: string) {
   return prisma.vendor.findFirst({
     where: { slug, ...live },

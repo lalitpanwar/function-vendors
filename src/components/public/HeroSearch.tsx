@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, MapPin, Search } from "lucide-react";
+import { Check, ChevronDown, Loader2, MapPin, Search } from "lucide-react";
 
 import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,9 @@ const areas = AREAS.filter((value) => value !== "OTHER");
 /** One pill search bar: type a vendor kind (with suggestions), pick an area, search. */
 export function HeroSearch() {
   const router = useRouter();
+  const [pending, start] = useTransition();
+  // Keeps the button spinning until the results page is ready.
+  const visit = (path: string) => start(() => router.push(path));
   const [query, setQuery] = useState("");
   const [area, setArea] = useState("");
   const [open, setOpen] = useState(false);
@@ -33,9 +36,9 @@ export function HeroSearch() {
   function go(categoryValue?: (typeof categories)[number]) {
     const c = categoryValue ?? (matches.length === 1 || (query.trim() && matches[0]) ? matches[0] : undefined);
     const a = areas.find((value) => value === area);
-    if (c && a) router.push(`/${AREA_META[a].slug}/${CATEGORY_META[c].slug}`);
-    else if (c) router.push(`/${CATEGORY_META[c].slug}`);
-    else if (a) router.push(`/area/${AREA_META[a].slug}`);
+    if (c && a) visit(`/${AREA_META[a].slug}/${CATEGORY_META[c].slug}`);
+    else if (c) visit(`/${CATEGORY_META[c].slug}`);
+    else if (a) visit(`/area/${AREA_META[a].slug}`);
     else setOpen(true);
   }
 
@@ -122,8 +125,8 @@ export function HeroSearch() {
         )}
       </div>
 
-      <button type="submit" className="h-12 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground transition-colors hover:bg-[#4f24c9] sm:h-11">
-        खोजें
+      <button type="submit" disabled={pending} aria-busy={pending} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground transition-colors hover:bg-[#4f24c9] sm:h-11">
+        {pending && <Loader2 className="size-4 animate-spin" />} खोजें
       </button>
     </form>
   );

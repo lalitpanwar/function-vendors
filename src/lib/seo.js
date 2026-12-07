@@ -31,7 +31,7 @@ export const DEFAULT_KEYWORDS = [
 
 // Same values as the --brand* variables in app/globals.css (OG images and emails cannot read CSS variables).
 // Logo tile: the one accent colour, same as --logo in globals.css.
-export const LOGO_COLOR = "#1565c0";
+export const LOGO_COLOR = "#6334e3";
 export const BRAND_COLOR = "#6334e3";
 export const BRAND_COLOR_DEEP = "#4f24c9";
 export const BRAND_SOFT_COLOR = "#f3effe";
@@ -124,6 +124,9 @@ export function buildTitle(title) {
  *   openGraph           — extra Open Graph fields (e.g. type "article", dates)
  * Title, meta description, canonical, robots, Open Graph and Twitter are all
  * set together, so they can't drift apart.
+ *
+ * @param {{title: string, description: string, path: string, keywords?: string[], noindex?: boolean,
+ *   defaultImage?: boolean, image?: string, languages?: Record<string, string>, openGraph?: object}} options
  */
 export function buildMetadata({
   title,

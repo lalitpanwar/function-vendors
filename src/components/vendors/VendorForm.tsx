@@ -449,11 +449,10 @@ export default function VendorForm({ mode, vendorId, initial, catalog: initialCa
           </div>
 
           <div className={step === 4 ? "space-y-6" : "hidden"}>
-          <Section step={hasDetails ? 6 : 5} title="Photos" description="Profile photo and gallery. Shown to customers on the vendor page.">
+          <Section step={hasDetails ? 6 : 5} title="Photos" description="The cover photo is also the thumbnail in lists. Shown to customers on the vendor page.">
             <PhotoSection
               vendorId={mode === "edit" && vendorId ? vendorId : draftId}
               photos={form.photos}
-              profilePhoto={form.profilePhoto}
               previews={previews}
               enabled={photosEnabled}
               error={errors.photos}
