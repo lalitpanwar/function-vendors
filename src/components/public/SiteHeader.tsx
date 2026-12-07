@@ -30,7 +30,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/vendor-join" className={`${btn.base} ${btn.outline} h-10 px-4 text-sm`}>
+          <Link href="/vendor-join" className={`${btn.base} bg-ink text-white hover:bg-black h-10 px-4 text-sm`}>
             वेंडर बनें
           </Link>
         </div>
