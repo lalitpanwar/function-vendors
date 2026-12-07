@@ -24,7 +24,7 @@ export type Crumb = { label: string; href?: string };
 /** Soft blue band at the top of every listing page: breadcrumbs, icon, title, subtitle, optional extra content. */
 export function PageHero({ crumbs, icon, title, subtitle, children }: { crumbs: Crumb[]; icon?: React.ReactNode; title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
-    <section className="border-b border-[#dde0e6] bg-[#ffffff]">
+    <section className="border-b bg-white">
       <div className="mx-auto max-w-6xl space-y-4 px-4 pt-4 pb-8 sm:pt-6 sm:pb-10">
         <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
           {crumbs.map((crumb, index) => (
@@ -65,11 +65,11 @@ export function SectionHeading({ title, subtitle, action }: { title: string; sub
   );
 }
 
-/** Flat rectangular button used across the public site. */
+/** Pill button used across the public site. */
 export const btn = {
-  base: "inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors",
-  primary: "bg-primary text-white hover:bg-black",
-  outline: "border border-primary text-primary hover:bg-accent",
+  base: "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors",
+  primary: "bg-primary text-white hover:bg-[#4f24c9]",
+  outline: "border border-[#e4e4e7] bg-white text-ink hover:border-primary hover:text-primary",
   call: "bg-emerald-700 text-white hover:bg-emerald-800",
   whatsapp: "bg-[#25D366] text-white hover:bg-[#1fbd5a]",
   light: "bg-white text-primary hover:bg-accent",

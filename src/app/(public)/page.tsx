@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { ChevronDown, MessageCircle } from "lucide-react";
+import { ArrowUpRight, ChevronDown, MapPin } from "lucide-react";
 
-import { CategoryCard } from "@/components/public/CategoryCard";
+import { CATEGORY_ICONS } from "@/components/public/category-icons";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema } from "@/lib/schema";
-import { FeaturedVendors, type FeaturedVendor } from "@/components/public/FeaturedVendors";
-import { HeroSearch } from "@/components/public/HeroSearch";
-import { btn, SectionHeading } from "@/components/public/ui";
-import { cloudinaryUrl } from "@/lib/cloudinary-image";
 import { heroImage } from "@/lib/public-images";
-import { areaPath, categoryPath, listingPath, rupees, whatsappLink } from "@/lib/public-urls";
-import { SUPPORT_WHATSAPP } from "@/lib/site-config";
+import { HeroSearch } from "@/components/public/HeroSearch";
+import { btn } from "@/components/public/ui";
+import { VendorCard } from "@/components/public/VendorCard";
+import { VendorGrid } from "@/components/public/VendorTile";
+import { areaPath, categoryPath } from "@/lib/public-urls";
 import { AREA_META, AREAS, CATEGORIES, CATEGORY_META } from "@/lib/taxonomy";
-import { countLiveByArea, countLiveByCategory, listFeaturedVendors, listLivePairs } from "@/repositories/vendor/public.repository";
+import type { Category } from "@prisma/client";
+import { countLiveByCategory, listFeaturedVendors } from "@/repositories/vendor/public.repository";
 
 export const revalidate = 3600;
 
@@ -26,143 +26,148 @@ const FAQ = [
 const liveCategories = CATEGORIES.filter((category) => category !== "OTHER");
 const liveAreas = AREAS.filter((area) => area !== "OTHER");
 
+/** The six most asked-for kinds get a big card; `wide` ones span two columns. The rest are pills below. */
+const MAIN: { category: Category; text: string; wide?: boolean }[] = [
+  { category: "MARRIAGE_HALL", text: "हॉल और लॉन, कितने लोग आ सकते हैं और रेट के साथ।" },
+  { category: "TENT_HOUSE", text: "टेंट, कुर्सी, गद्दे, स्टेज और पूरा सामान।" },
+  { category: "HALWAI", text: "शादी, सगाई और भंडारे के लिए प्लेट के हिसाब से खाना।", wide: true },
+  { category: "DJ_BAND_DHOL", text: "डीजे, बैंड बाजा और ढोल, घुड़चढ़ी से विदाई तक।", wide: true },
+  { category: "LIGHT_DECORATION", text: "घर, गेट और पंडाल की सजावट।" },
+  { category: "PHOTOGRAPHER", text: "फोटो, वीडियो और एल्बम।" },
+];
+
+const otherCategories = liveCategories.filter((category) => !MAIN.some((m) => m.category === category));
+
+const heading = "font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl";
+
 export default async function HomePage() {
-  const [byCategory, byArea, featured, pairs] = await Promise.all([countLiveByCategory(), countLiveByArea(), listFeaturedVendors(12), listLivePairs()]);
-
-  const total = [...byCategory.values()].reduce((sum, n) => sum + n, 0);
-  const popular = [...liveCategories].sort((a, b) => (byCategory.get(b) ?? 0) - (byCategory.get(a) ?? 0)).slice(0, 10);
-
-  const combos = pairs
-    .filter((pair) => pair.area !== "OTHER" && pair.category !== "OTHER")
-    .sort((a, b) => (byCategory.get(b.category) ?? 0) - (byCategory.get(a.category) ?? 0) || (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0))
-    .slice(0, 12);
-
-  const featuredCards: FeaturedVendor[] = featured.map((vendor) => {
-    const lowest = vendor.prices.length ? Math.min(...vendor.prices.map((p) => p.min)) : null;
-    return {
-      slug: vendor.slug,
-      name: vendor.name,
-      category: vendor.category,
-      area: vendor.area,
-      verified: vendor.verified,
-      avatar: cloudinaryUrl(vendor.profilePhoto ?? vendor.photos[0], "avatar"),
-      from: lowest != null ? rupees(lowest) : null,
-    };
-  });
+  const [byCategory, featured] = await Promise.all([countLiveByCategory(), listFeaturedVendors(6)]);
 
   return (
-    <main>
+    <main className="bg-white">
       <JsonLd data={faqSchema(FAQ)} />
 
-      {/* Hero: the whole photo is blurred under a neutral dark wash; heading, search and chips sit straight on it.
-          No overflow-hidden on the section itself: the search dropdowns must be able to spill below it. */}
-      <section className="relative isolate bg-neutral-800 text-white">
-        <div className="absolute inset-0 -z-10 overflow-hidden">
+      {/* Hero: lightly blurred photo under a neutral dark wash; the search panel hangs over its lower edge. */}
+      <section className="relative isolate overflow-hidden bg-neutral-800 px-4 pt-16 pb-28 text-center text-white sm:pt-24 sm:pb-32">
+        <div className="absolute inset-0 -z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={heroImage} alt="" fetchPriority="high" className="absolute inset-0 size-full scale-110 object-cover object-[center_60%] blur-[3px]" />
           <div className="absolute inset-0 bg-black/40" />
         </div>
-        <div className="mx-auto flex min-h-[500px] max-w-4xl flex-col items-center justify-center gap-6 px-4 py-16 text-center sm:min-h-[560px]">
-          <h1 className="font-display text-4xl leading-[1.2] font-extrabold tracking-tight text-balance text-white sm:text-6xl" style={{ textShadow: "0 2px 4px rgba(0,0,0,0.55), 0 4px 24px rgba(0,0,0,0.6)" }}>अपने फंक्शन के लिए सही वेंडर पाएँ</h1>
-          <p className="max-w-2xl text-lg text-white sm:text-xl" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6), 0 2px 12px rgba(0,0,0,0.5)" }}>मैरिज हॉल, टेंट, हलवाई, डीजे, फूल वाले और बहुत कुछ। रेट देखें, सीधे बात करें।</p>
-          <div className="w-full">
-            <HeroSearch />
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {popular.slice(0, 5).map((category) => (
-              <Link key={category} href={categoryPath(category)} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-ink">
-                {CATEGORY_META[category].hi}
+        <h1 className="mx-auto max-w-2xl font-display text-4xl leading-[1.25] font-extrabold tracking-tight text-balance text-white sm:text-6xl sm:leading-[1.2]" style={{ textShadow: "0 2px 4px rgba(0,0,0,0.55), 0 4px 24px rgba(0,0,0,0.6)" }}>
+          अपने फंक्शन के लिए सही वेंडर पाएँ
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-base text-white sm:text-lg" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.6), 0 2px 12px rgba(0,0,0,0.5)" }}>
+          घूकना, नंदग्राम, सिहानी और आसपास। रेट देखें और सीधे वेंडर से बात करें।
+        </p>
+      </section>
+
+      <div id="areas" className="relative z-10 -mt-14 scroll-mt-24 px-4">
+        <div className="mx-auto max-w-4xl rounded-3xl bg-white p-3 shadow-[0_12px_40px_rgba(20,20,20,0.08)] sm:p-6">
+          <div className="mb-3 flex items-center gap-2 overflow-x-auto border-b pb-3 sm:mb-5 sm:pb-5">
+            <span className="shrink-0 pr-1 text-sm font-bold text-ink">इलाके</span>
+            {liveAreas.map((area) => (
+              <Link key={area} href={areaPath(area)} className="flex shrink-0 items-center gap-1.5 rounded-full border bg-[#fafafa] px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-primary">
+                <MapPin className="size-3.5 text-muted-foreground" />
+                {AREA_META[area].hi}
               </Link>
             ))}
           </div>
+          <HeroSearch />
         </div>
-      </section>
+      </div>
 
       {/* Categories */}
-      <section id="categories" className="bg-white px-4 py-12">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <SectionHeading title="कैसा वेंडर चाहिए?" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {liveCategories.map((category) => (
-              <CategoryCard key={category} category={category} href={categoryPath(category)} count={byCategory.get(category) ?? 0} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Areas and popular searches: plain link lists */}
-      <section id="areas" className="px-4 py-12">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <div className="space-y-4">
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">इलाके</h2>
-            <ul className="divide-y border-y border-[#d9dde6]">
-              {liveAreas.map((area) => (
-                <li key={area}>
-                  <Link href={areaPath(area)} className="flex items-baseline justify-between py-3 text-ink hover:text-primary">
-                    <span className="font-medium">{AREA_META[area].hi}</span>
-                    <span className="text-sm text-muted-foreground">{byArea.get(area) ?? 0} वेंडर</span>
+      <section id="categories" className="scroll-mt-20 px-4 py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className={`${heading} text-center`}>
+            कैसा वेंडर चाहिए?
+          </h2>
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {MAIN.map(({ category, text, wide }) => {
+              const Icon = CATEGORY_ICONS[category];
+              const count = byCategory.get(category) ?? 0;
+              return (
+                <li key={category} className={wide ? "col-span-2" : ""}>
+                  <Link
+                    href={categoryPath(category)}
+                    className={`flex h-full flex-col gap-4 rounded-3xl border bg-white p-4 transition-colors hover:border-primary sm:p-7 ${wide ? "sm:flex-row sm:items-center sm:gap-7" : ""}`}
+                  >
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent text-ink sm:size-20">
+                      <Icon strokeWidth={1.4} className="size-7 sm:size-10" />
+                    </span>
+                    <span className="flex flex-1 flex-col gap-1.5">
+                      <span className="font-display text-base font-bold text-ink sm:text-lg">{CATEGORY_META[category].hi}</span>
+                      <span className="text-sm text-muted-foreground">{text}</span>
+                      <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-bold text-ink">
+                        {count > 0 ? `${count} वेंडर देखें` : "जल्द आ रहे हैं"} <ArrowUpRight className="size-4" />
+                      </span>
+                    </span>
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
-          {combos.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">लोकप्रिय खोज</h2>
-              <ul className="grid gap-x-8 sm:grid-cols-2">
-                {combos.map(({ area, category }) => (
-                  <li key={`${area}-${category}`} className="border-b border-[#d9dde6]">
-                    <Link href={listingPath(area, category)} className="block py-3 text-ink hover:text-primary">
-                      {AREA_META[area].hi} में {CATEGORY_META[category].hi}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+              );
+            })}
+          </ul>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2">
+            {otherCategories.map((category) => (
+              <li key={category}>
+                <Link href={categoryPath(category)} className="block rounded-full border px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-primary">
+                  {CATEGORY_META[category].hi}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* Featured vendors */}
-      {featuredCards.length > 0 && (
-        <section className="bg-white px-4 py-12">
-          <div className="mx-auto max-w-6xl space-y-6">
-            <SectionHeading title="खास वेंडर" />
-            <FeaturedVendors vendors={featuredCards} />
+      {featured.length > 0 && (
+        <section className="bg-[#f7f7f8] px-4 py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <h2 className={`${heading} text-center`}>
+              खास वेंडर
+            </h2>
+            <VendorGrid>
+              {featured.map((vendor) => (
+                <VendorCard key={vendor.id} vendor={vendor} />
+              ))}
+            </VendorGrid>
           </div>
         </section>
       )}
 
       {/* FAQ */}
-      <section className="px-4 py-12">
-        <div className="mx-auto max-w-3xl space-y-6">
-          <SectionHeading title="अक्सर पूछे जाने वाले सवाल" />
-          <div className="divide-y border-y border-[#d9dde6]">
-            {FAQ.map((item) => (
-              <details key={item.question} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-2 text-[#374151]">{item.answer}</p>
-              </details>
-            ))}
-          </div>
+      <section className="px-4 py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl space-y-3">
+          <h2 className={`${heading} pb-5 text-center`}>
+            अक्सर पूछे जाने वाले सवाल
+          </h2>
+          {FAQ.map((item) => (
+            <details key={item.question} className="group rounded-2xl border bg-white px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f4f4f5] group-open:bg-ink group-open:text-white">
+                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+                </span>
+              </summary>
+              <p className="mt-3 border-t pt-3 text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
 
       {/* Join banner */}
-      <section className="px-4 py-14">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 rounded-lg bg-primary p-8 text-white sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <p className="font-display text-2xl font-extrabold">आप वेंडर हैं? अपना बिज़नेस जोड़ें</p>
-            <p className="text-white/85">अपने इलाके के लोगों तक पहुँचें। लिस्टिंग मुफ़्त है।</p>
+      <section className="px-4 pb-14 sm:pb-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl bg-accent p-7 sm:flex-row sm:items-center sm:p-12">
+          <div className="space-y-2">
+            <h2 className={heading}>
+              आप वेंडर हैं?
+            </h2>
+            <p className="text-muted-foreground">अपना बिज़नेस जोड़ें और अपने इलाके के ग्राहकों तक पहुँचें। लिस्टिंग मुफ़्त है।</p>
           </div>
-          {SUPPORT_WHATSAPP && (
-            <a href={whatsappLink(SUPPORT_WHATSAPP, "Namaste, main apna vendor business list karwana chahta hu.")} className={`${btn.base} ${btn.light} h-12 shrink-0 px-7`}>
-              <MessageCircle className="size-5" /> WhatsApp पर जुड़ें
-            </a>
-          )}
+          <Link href="/vendor-join" className={`${btn.base} ${btn.primary} h-12 shrink-0 px-7`}>
+            अपना बिज़नेस जोड़ें <ArrowUpRight className="size-5" />
+          </Link>
         </div>
       </section>
     </main>

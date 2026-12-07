@@ -319,29 +319,32 @@
    same colour instead of the dark theme's. */
 .public-site {
   color-scheme: light;
+  /* Sora for Latin on the public site; Hindi stays Noto Sans Devanagari. */
+  --font-inter: var(--font-sora);
+  font-family: var(--font-sora), var(--font-hindi-sans);
   background-color: var(--background);
   color: var(--body-text);
-  --body-text: #374151;
-  --ink: #1c1f26;
-  --background: #e9ecf2;
-  --foreground: #1c1f26;
+  --body-text: #3f3f46;
+  --ink: #141414;
+  --background: #ffffff;
+  --foreground: #141414;
   --card: #ffffff;
   --card-foreground: var(--body-text);
   --popover: #ffffff;
   --popover-foreground: var(--body-text);
-  --primary: #1c1f26;
+  --primary: #6334e3;
   --primary-foreground: #ffffff;
-  --secondary: #eef2f7;
-  --secondary-foreground: #14202e;
-  --muted: #eef2f7;
-  --muted-foreground: #5f6b7a;
-  --accent: #eff0f3;
-  --accent-foreground: #1c1f26;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #141414;
+  --muted: #f4f4f5;
+  --muted-foreground: #686868;
+  --accent: #f4f4f6;
+  --accent-foreground: #141414;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e0e6ed;
-  --input: #c5ced9;
-  --ring: #6b7280;
+  --border: #ececee;
+  --input: #d4d4d8;
+  --ring: #6334e3;
 }
 body:has(.public-site) {
-  background-color: #e9ecf2;
+  background-color: #ffffff;
 }

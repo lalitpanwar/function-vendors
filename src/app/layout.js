@@ -1,6 +1,6 @@
 import { isIndexingEnabled } from "@/lib/indexing.mjs";
 import { BackToTop } from "@/components/shared/BackToTop";
-import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Devanagari, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,6 +21,8 @@ import {
 // a mixed Hindi + English line uses both without any extra CSS.
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const notoDevanagari = Noto_Sans_Devanagari({ variable: "--font-hindi-sans", subsets: ["devanagari"], display: "swap" });
+
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap", preload: false });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-geist-mono",
@@ -69,7 +71,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="hi-IN"
-      className={`${inter.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${sora.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       {/* Only when NEXT_PUBLIC_GTM_ID is set (production); loads after hydration. */}

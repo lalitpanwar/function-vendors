@@ -25,7 +25,7 @@ export default function VendorJoinPage() {
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
         <ol className="space-y-3">
           {steps.map((step, i) => (
-            <li key={step.title} className="flex gap-4 rounded-md border bg-white p-4">
+            <li key={step.title} className="flex gap-4 rounded-2xl border bg-white p-4">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">{i + 1}</span>
               <div>
                 <h2 className="font-semibold text-ink">{step.title}</h2>

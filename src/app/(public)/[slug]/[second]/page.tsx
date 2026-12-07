@@ -98,7 +98,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
       <PageHero
         crumbs={[{ label: "होम", href: "/" }, { label: categoryName, href: categoryPath(category) }, { label: areaName }]}
         icon={
-          <span className="hidden size-16 shrink-0 items-center justify-center rounded-lg bg-primary text-white sm:flex">
+          <span className="hidden size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-white sm:flex">
             <Icon className="size-8" />
           </span>
         }
@@ -112,7 +112,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
         {rates.length > 0 && (
-          <section className="rounded-lg border bg-[#f4f5f7] p-5">
+          <section className="rounded-2xl border bg-[#f4f5f7] p-5">
             <h2 className="mb-3 font-display text-lg font-bold text-ink">{areaName} में रेट का अंदाज़ा</h2>
             <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
               {rates.map((rate) => (
@@ -137,7 +137,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
             </VendorGrid>
           </section>
         ) : (
-          <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+          <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
             अभी इस इलाके में कोई वेंडर नहीं जुड़ा।{" "}
             <Link href={categoryPath(category)} className="text-primary underline">
               दूसरे इलाके देखें
@@ -149,7 +149,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
           <section className="space-y-3">
             <h2 className="font-display text-2xl font-extrabold text-ink">अक्सर पूछे जाने वाले सवाल</h2>
             {faq.map((item) => (
-              <div key={item.question} className="rounded-lg border bg-white p-4">
+              <div key={item.question} className="rounded-2xl border bg-white p-4">
                 <h3 className="font-semibold text-ink">{item.question}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.answer}</p>
               </div>

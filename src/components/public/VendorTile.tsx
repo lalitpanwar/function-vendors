@@ -24,7 +24,7 @@ export type VendorTileData = {
 export function VendorTile({ vendor }: { vendor: VendorTileData }) {
   const Icon = CATEGORY_ICONS[vendor.category];
   return (
-    <Link href={`/vendor/${vendor.slug}`} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-lg border bg-white transition-colors hover:border-primary">
+    <Link href={`/vendor/${vendor.slug}`} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-colors hover:border-primary">
       <div className="flex items-center gap-4 p-4 sm:p-5">
         <span className="relative shrink-0">
           <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-accent sm:size-20">
@@ -32,7 +32,7 @@ export function VendorTile({ vendor }: { vendor: VendorTileData }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={vendor.avatar} alt={vendor.name} loading="lazy" className="size-full object-cover" />
             ) : (
-              <Icon className="size-7 text-primary/70" />
+              <Icon className="size-7 text-ink/50" />
             )}
           </span>
           {vendor.verified && <AvatarTick />}
@@ -65,7 +65,7 @@ export function VendorTile({ vendor }: { vendor: VendorTileData }) {
         ) : (
           <p className="text-sm text-muted-foreground">रेट फोन पर</p>
         )}
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:text-primary">
           प्रोफाइल देखें <ArrowRight className="size-4" />
         </span>
       </div>

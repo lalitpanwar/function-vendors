@@ -45,7 +45,7 @@ export function HeroSearch() {
         event.preventDefault();
         go();
       }}
-      className="relative mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-lg bg-white p-2 text-left text-ink sm:flex-row sm:items-center"
+      className="relative mx-auto flex w-full flex-col gap-2 rounded-2xl border bg-[#fafafa] p-2 text-left text-ink sm:flex-row sm:items-center"
     >
       <div ref={box} className="relative flex-1">
         <label className="flex items-center gap-3 px-4 py-2.5">
@@ -71,7 +71,7 @@ export function HeroSearch() {
               return (
                 <li key={value}>
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(value)} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-accent">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-accent text-primary">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-accent text-ink">
                       <Icon className="size-4" />
                     </span>
                     <span className="text-sm font-medium text-ink">{CATEGORY_META[value].hi}</span>
@@ -122,7 +122,7 @@ export function HeroSearch() {
         )}
       </div>
 
-      <button type="submit" className="h-12 rounded-md bg-primary px-8 text-base font-semibold text-primary-foreground transition-colors hover:bg-black sm:h-11">
+      <button type="submit" className="h-12 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground transition-colors hover:bg-[#4f24c9] sm:h-11">
         खोजें
       </button>
     </form>

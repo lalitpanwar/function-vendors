@@ -107,7 +107,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
   const moreDetails = rest.filter((row) => !row.yesNo);
 
   return (
-    <main className="pb-28 lg:pb-12">
+    <main className="bg-[#e9ecf2] pb-28 lg:pb-12">
       <JsonLd
         data={breadcrumbSchema([
           { name: "होम", path: "/" },
@@ -139,7 +139,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
       <div className="mx-auto mt-6 grid max-w-6xl gap-6 px-4 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="min-w-0 space-y-6">
           {/* Identity */}
-          <div className="relative rounded-lg border bg-white p-5 sm:p-6">
+          <div className="relative rounded-2xl border bg-white p-5 sm:p-6">
             {/* Phones and tablets: QR icon in the corner (on desktop the QR sits in the sidebar). */}
             <div className="absolute top-3 right-3 lg:hidden">
               <ProfileQrButton url={profileUrl} name={vendor.name} iconOnly />
@@ -151,7 +151,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatar} alt={vendor.name} className="size-full object-cover" />
                   ) : (
-                    <FallbackIcon className="size-14 text-primary/70" />
+                    <FallbackIcon className="size-14 text-ink/50" />
                   )}
                 </span>
                 {vendor.verified && <AvatarTick />}
@@ -175,7 +175,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
               ))}
             </div>
             {vendor.description && (
-              <a href="#about" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              <a href="#about" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink hover:text-primary hover:underline">
                 {vendor.name} के बारे में पढ़ें <ArrowDown className="size-4" />
               </a>
             )}
@@ -183,8 +183,8 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
           </div>
 
           {vendor.verified && (
-            <div className="flex items-start gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-5">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+            <div className="flex items-start gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white">
                 <ShieldCheck className="size-5" />
               </span>
               <div>
@@ -248,7 +248,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
                   <p className="text-sm text-muted-foreground">किस फंक्शन के लिए</p>
                   <div className="flex flex-wrap gap-2">
                     {vendor.functions.map((fn) => (
-                      <span key={fn} className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">{FUNCTION_META[fn].hi}</span>
+                      <span key={fn} className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-ink">{FUNCTION_META[fn].hi}</span>
                     ))}
                   </div>
                 </div>
@@ -287,7 +287,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
 
         {/* Contact sidebar (desktop). On phones the bottom bar below does this job. */}
         <aside className="hidden lg:sticky lg:top-24 lg:block">
-          <div className="space-y-4 rounded-lg border bg-white p-6">
+          <div className="space-y-4 rounded-2xl border bg-white p-6">
             <div>
               <p className="text-sm text-muted-foreground">शुरुआती रेट</p>
               <p className="font-display text-3xl font-extrabold text-ink">{lowest != null ? rupees(lowest) : "फोन पर पूछें"}</p>
@@ -299,7 +299,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
               <p className="text-xs leading-relaxed text-muted-foreground">इस वेंडर का QR कोड। फोन के कैमरे से स्कैन करके यही पेज खोलें या शेयर करें।</p>
             </div>
             <p className="flex items-center gap-1.5 border-t pt-4 text-sm text-[#374151]">
-              <CalendarDays className="size-4 shrink-0 text-primary" />
+              <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
               {SITE_NAME} पर {vendor.createdAt.toLocaleDateString("hi-IN", { month: "long", year: "numeric" })} से
             </p>
             <p className="text-xs text-muted-foreground">कॉल पर बोलें कि आपने {SITE_NAME} पर देखा। बुकिंग से पहले रेट पक्का कर लें।</p>
@@ -319,7 +319,7 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
 
 function Section({ id, title, count, children }: { id?: string; title: string; count?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 space-y-4 rounded-lg border bg-white p-5 sm:p-6">
+    <section id={id} className="scroll-mt-24 space-y-4 rounded-2xl border bg-white p-5 sm:p-6">
       <header className="flex items-baseline justify-between gap-3 border-b pb-3">
         <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
         {count && <span className="text-xs text-muted-foreground">{count}</span>}
@@ -331,7 +331,7 @@ function Section({ id, title, count, children }: { id?: string; title: string; c
 
 function Fact({ label, value, wide, food }: { label: string; value: string; wide?: boolean; food?: boolean }) {
   return (
-    <div className={`rounded-md bg-[#f4f5f7] px-3.5 py-3 ${wide ? "col-span-2 sm:col-span-1" : ""}`}>
+    <div className={`rounded-xl bg-[#f7f7f7] px-3.5 py-3 ${wide ? "col-span-2 sm:col-span-1" : ""}`}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-0.5 font-display text-[15px] leading-snug font-bold text-ink [overflow-wrap:anywhere]">{food ? <FoodTypeText text={value} /> : value}</p>
     </div>

@@ -11,11 +11,11 @@ const areas = AREAS.filter((area) => area !== "OTHER");
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#1c1f26] text-white">
+    <footer className="bg-[#141414] text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-[1.3fr_2fr_1fr]">
         <div className="space-y-3">
           <p className="flex items-center gap-2 font-display text-xl font-extrabold">
-            <span className="flex size-8 items-center justify-center rounded-md bg-[#1565c0] text-white">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
               <Store className="size-4" />
             </span>
             {SITE_NAME}
