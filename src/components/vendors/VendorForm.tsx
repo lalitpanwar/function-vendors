@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Area, Category, FunctionType } from "@prisma/client";
-import { ArrowLeft, ArrowRight, Cake, Check, Flower2, Gem, Heart, House, Music, Scissors, Utensils, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Cake, Check, Flower2, Gem, Heart, House, Music, Scissors, Utensils, ChevronsUpDown, CircleCheck, Loader2, Save, TriangleAlert, Wine, Hand, Gift, Baby, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { createVendorAction, updateVendorAction } from "@/actions/vendor/vendor.actions";
@@ -54,6 +54,14 @@ const FUNCTION_ICONS = {
   TEHRVI: Flower2,
   BIRTHDAY: Cake,
   GRIHA_PRAVESH: House,
+  RECEPTION: Wine,
+  RING_CEREMONY: Gem,
+  HALDI_MEHNDI: Hand,
+  SANGEET: Music,
+  ANNIVERSARY: Heart,
+  GOD_BHARAI: Gift,
+  NAAMKARAN: Baby,
+  FAMILY_PARTY: Users,
 } satisfies Record<FunctionType, unknown>;
 const functionOptions = FUNCTIONS.map((value) => ({ value, label: FUNCTION_META[value].label, hint: FUNCTION_META[value].hi, icon: FUNCTION_ICONS[value] }));
 

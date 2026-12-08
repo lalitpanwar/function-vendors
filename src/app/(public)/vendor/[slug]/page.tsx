@@ -176,7 +176,10 @@ export default async function VendorPage({ params }: { params: Promise<Params> }
                 {vendor.functions.length > 0 && (
                   <p className="flex items-start gap-1.5 text-muted-foreground">
                     <PartyPopper className="mt-1 size-4 shrink-0" />
-                    <span>{vendor.functions.map((fn) => FUNCTION_META[fn].hi).join(", ")} के लिए</span>
+                    <span>
+                      {vendor.functions.slice(0, 3).map((fn) => FUNCTION_META[fn].hi).join(", ")}
+                      {vendor.functions.length > 3 && ` +${vendor.functions.length - 3} और`} के लिए
+                    </span>
                   </p>
                 )}
               </div>

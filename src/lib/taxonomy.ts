@@ -50,6 +50,14 @@ export const FUNCTION_META = {
   TEHRVI: { slug: "tehrvi", label: "Tehrvi", hi: "तेरहवीं" },
   BIRTHDAY: { slug: "birthday", label: "Birthday", hi: "बर्थडे" },
   GRIHA_PRAVESH: { slug: "griha-pravesh", label: "Griha Pravesh", hi: "गृह प्रवेश" },
+  RECEPTION: { slug: "reception", label: "Reception", hi: "रिसेप्शन" },
+  RING_CEREMONY: { slug: "ring-ceremony", label: "Ring Ceremony", hi: "रिंग सेरेमनी" },
+  HALDI_MEHNDI: { slug: "haldi-mehndi", label: "Haldi / Mehndi", hi: "हल्दी-मेहंदी" },
+  SANGEET: { slug: "sangeet", label: "Ladies Sangeet", hi: "लेडीज़ संगीत" },
+  ANNIVERSARY: { slug: "anniversary", label: "Anniversary", hi: "सालगिरह" },
+  GOD_BHARAI: { slug: "god-bharai", label: "God Bharai", hi: "गोद भराई" },
+  NAAMKARAN: { slug: "naamkaran", label: "Naamkaran", hi: "नामकरण" },
+  FAMILY_PARTY: { slug: "family-party", label: "Family Party / Retirement", hi: "फैमिली पार्टी" },
 } satisfies Record<FunctionType, Meta>;
 
 export const PRICE_KIND_META = {
